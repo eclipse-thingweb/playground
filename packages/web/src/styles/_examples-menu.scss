@@ -279,10 +279,7 @@
                 height: fit-content;
                 opacity: 1;
                 overflow-y: auto;
-                transition:
-                    opacity 250ms ease-in-out 250ms,
-                    width 250ms ease-in-out 0ms,
-                    height 250ms ease-in-out 0ms;
+                transition: opacity 250ms ease-in-out 250ms, width 250ms ease-in-out 0ms, height 250ms ease-in-out 0ms;
 
                 .examples-category {
                     &__title {
@@ -413,9 +410,7 @@
                                 overflow-y: scroll;
                                 overflow-x: hidden;
                                 padding-right: 1rem;
-                                transition:
-                                    height 250ms ease-in-out 250ms,
-                                    margin 250ms ease-in-out 250ms,
+                                transition: height 250ms ease-in-out 250ms, margin 250ms ease-in-out 250ms,
                                     opacity 250ms ease-in-out 0ms;
                             }
 
@@ -425,9 +420,7 @@
                                 gap: 0.5rem;
                                 height: 0;
                                 opacity: 0;
-                                transition:
-                                    opacity 250ms ease-in-out 0ms,
-                                    height 250ms ease-in-out 250ms;
+                                transition: opacity 250ms ease-in-out 0ms, height 250ms ease-in-out 250ms;
 
                                 button {
                                     width: 100%;
@@ -496,18 +489,14 @@
                                 height: 9rem;
                                 margin: 2rem 0;
                                 opacity: 1;
-                                transition:
-                                    height 250ms ease-in-out 0s,
-                                    margin 250ms ease-in-out 0s,
+                                transition: height 250ms ease-in-out 0s, margin 250ms ease-in-out 0s,
                                     opacity 200ms ease-in-out 250ms;
                             }
 
                             .example__btn {
                                 height: 3.5rem;
                                 opacity: 1;
-                                transition:
-                                    height 250ms ease-in-out 0s,
-                                    opacity 200ms ease-in-out 250ms;
+                                transition: height 250ms ease-in-out 0s, opacity 200ms ease-in-out 250ms;
                             }
                         }
                     }
@@ -515,9 +504,7 @@
                     &.hidden {
                         height: 0;
                         opacity: 0;
-                        transition:
-                            opacity 100ms ease-in-out 0s,
-                            height 0s ease-in-out 250ms;
+                        transition: opacity 100ms ease-in-out 0s, height 0s ease-in-out 250ms;
                     }
                 }
 
@@ -526,10 +513,7 @@
                     height: 0;
                     opacity: 0;
                     overflow: hidden;
-                    transition:
-                        opacity 100ms ease-in-out 0s,
-                        width 0s ease-in-out 250ms,
-                        height 0s ease-in-out 250ms;
+                    transition: opacity 100ms ease-in-out 0s, width 0s ease-in-out 250ms, height 0s ease-in-out 250ms;
                 }
             }
         }

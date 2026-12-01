@@ -69,9 +69,7 @@
             opacity: 1;
             transform: scaleX(1);
             margin-top: 0.5rem;
-            transition:
-                opacity 250ms ease-out,
-                transform 500ms ease-out;
+            transition: opacity 250ms ease-out, transform 500ms ease-out;
         }
 
         .text-icon.hiddenV {

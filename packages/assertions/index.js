@@ -79,11 +79,7 @@ async function tdAssertions(tdStrings, fileLoader, logFunc, givenManual, doneEve
             )
         );
 
-        loadProm.push(
-            fileLoader(
-                require.resolve("@thing-description-playground/core/td-schema.json")
-            )
-        );
+        loadProm.push(fileLoader(require.resolve("@thing-description-playground/core/td-schema.json")));
         if (givenManual === undefined) {
             loadProm.push(fileLoader(path.join(pathOffset, "./assertions-td", "./manual.csv")));
         }
@@ -197,11 +193,7 @@ function tmAssertions(tmStrings, fileLoader, logFunc, givenManual, doneEventEmit
                 fileLoader
             )
         );
-        loadProm.push(
-            fileLoader(
-                require.resolve("@thing-description-playground/core/tm-schema.json")
-            )
-        );
+        loadProm.push(fileLoader(require.resolve("@thing-description-playground/core/tm-schema.json")));
         if (givenManual === undefined) {
             loadProm.push(fileLoader(path.join(pathOffset, "./assertions-tm", "./manual.csv")));
         }
