@@ -26,9 +26,7 @@
     padding: 4rem;
     color: var(--clr-neutral-50);
     transform: translateX(0);
-    transition:
-        opacity 150ms ease-in-out,
-        transform 200ms ease-out;
+    transition: opacity 150ms ease-in-out, transform 200ms ease-out;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -284,8 +282,6 @@
 .settings-menu.closed {
     opacity: 0;
     transform: translateX(100%);
-    transition:
-        transform 200ms ease-out,
-        opacity 150ms ease-out;
+    transition: transform 200ms ease-out, opacity 150ms ease-out;
     pointer-events: none;
 }

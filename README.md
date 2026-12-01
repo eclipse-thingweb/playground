@@ -80,15 +80,15 @@ After that, the parent application can send a Thing Description to TD Playground
 
 ```json
 {
-  "type": "LOAD_TD",
-  "description": "Imported TD",
-  "payload": "{ \"@context\": \"https://www.w3.org/ns/wot-next/td\", \"title\": \"MyThing\" }"
+    "type": "LOAD_TD",
+    "description": "Imported TD",
+    "payload": "{ \"@context\": \"https://www.w3.org/ns/wot-next/td\", \"title\": \"MyThing\" }"
 }
 ```
 
-- **type** must be LOAD_TD
-- **description** is a string to show in the confirmation dialog, e.g. title, id
-- **payload** must be a valid JSON string containing the Thing Description
+-   **type** must be LOAD_TD
+-   **description** is a string to show in the confirmation dialog, e.g. title, id
+-   **payload** must be a valid JSON string containing the Thing Description
 
 When a valid message is received, ediTDor shows a confirmation dialog before loading the TD into the editor. If the payload is not valid JSON, an error message is shown instead.
 

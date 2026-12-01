@@ -16,7 +16,11 @@
 const { exec } = require("child_process");
 const { fstat, existsSync } = require("fs");
 const path = require("path");
-const coreExampleTds = path.join(path.dirname(require.resolve("@thing-description-playground/core/package.json")), "examples", "tds");
+const coreExampleTds = path.join(
+    path.dirname(require.resolve("@thing-description-playground/core/package.json")),
+    "examples",
+    "tds"
+);
 
 /**
  * The testing processes stack object

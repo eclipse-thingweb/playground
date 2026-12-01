@@ -409,9 +409,7 @@ main {
 
     .loader {
         width: 20rem;
-        animation:
-            fade 1.5s infinite ease-in-out,
-            pulsate 1.5s infinite ease-in-out;
+        animation: fade 1.5s infinite ease-in-out, pulsate 1.5s infinite ease-in-out;
         svg {
             width: 100%;
         }

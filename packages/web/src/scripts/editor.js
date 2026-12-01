@@ -300,9 +300,9 @@ export function createIde(ideNumber, exampleValue) {
 
     //Create the new tab depending if its a TM or TD
     if (checkDocumentType(defaultValue) === "tm") {
-      createTab(ideNumber, defaultValue["title"], "TM");
+        createTab(ideNumber, defaultValue["title"], "TM");
     } else {
-      createTab(ideNumber, defaultValue["title"], "TD");
+        createTab(ideNumber, defaultValue["title"], "TD");
     }
 
     findFileType();

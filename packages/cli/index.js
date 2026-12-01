@@ -614,13 +614,7 @@ function statResult(keyword, report) {
 function openApiGeneration(input) {
     // input checks
     if (input === "default") {
-        input = path.join(
-            corePackageDir,
-            "examples",
-            "tds",
-            "valid",
-            "simple.json"
-        );
+        input = path.join(corePackageDir, "examples", "tds", "valid", "simple.json");
     }
     if (!fs.lstatSync(input).isFile()) {
         throw new Error("please provide one File as input for the OpenAPI instance generation");
@@ -645,13 +639,7 @@ function openApiGeneration(input) {
 function asyncApiGeneration(input) {
     // input checks
     if (input === "default") {
-        input = path.join(
-            corePackageDir,
-            "examples",
-            "tds",
-            "valid",
-            "simple.json"
-        );
+        input = path.join(corePackageDir, "examples", "tds", "valid", "simple.json");
     }
     if (!fs.lstatSync(input).isFile()) {
         throw new Error("please provide one File as input for the AsyncAPI instance generation");
@@ -679,13 +667,7 @@ function asyncApiGeneration(input) {
 function defaultManipulation(input) {
     // input checks
     if (input === "default") {
-        input = path.join(
-            corePackageDir,
-            "examples",
-            "tds",
-            "valid",
-            "simple.json"
-        );
+        input = path.join(corePackageDir, "examples", "tds", "valid", "simple.json");
     }
     if (!fs.lstatSync(input).isFile()) {
         throw new Error("please provide one File as input for the OpenAPI instance generation");
