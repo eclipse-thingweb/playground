@@ -651,26 +651,6 @@ function isStringObjectKeyValue(searchedString, searchedObject) {
     return false;
 }
 
-/**
- * subfunction of checkMultiLangConsistency
- * checks whether an azeri language tag also specifies the version (Latn or Arab).
- * basically if the language is called "az", it is invalid, if it is az-Latn or az-Arab it is valid.
- *
- * @param {Array<string>} myMultiLangArray The language array to check
- */
-function _checkAzeri(myMultiLangArray) { // eslint-disable-line no-unused-vars
-    for (let index = 0; index < myMultiLangArray.length; index++) {
-        const element = myMultiLangArray[index];
-        if (element === "az") {
-            return "fail";
-        } else if (element === "az-Latn" || element === "az-Arab") {
-            return "pass";
-        }
-    }
-    // no azeri, so it is not implemented
-    return "not-impl";
-}
-
 // --------------------------------------------------
 
 // -------------------------------------------------- checkLinksRelTypeCount

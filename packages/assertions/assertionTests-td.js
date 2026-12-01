@@ -51,96 +51,184 @@ module.exports = validateTD;
  * @param {Function} logFunc Logging function
  */
 async function validateTD(tdData, assertions, manualAssertions, logFunc) {
-    // eslint-disable-next-line no-async-promise-executor
-    return new Promise(async (res) => {
-        // a JSON file that will be returned containing the result for each assertion as a JSON Object
-        let results = [];
-        // !!! uses console info on purpose, to be able to deactivate it, without overwriting console.log !!!
-        // console.info("=================================================================")
-        // it is commented out to make sure that the output to std is also a valid csv file
+    // a JSON file that will be returned containing the result for each assertion as a JSON Object
+    let results = [];
+    // !!! uses console info on purpose, to be able to deactivate it, without overwriting console.log !!!
+    // console.info("=================================================================")
+    // it is commented out to make sure that the output to std is also a valid csv file
 
-        // check whether it is a valid JSON
-        let tdJson;
-        try {
-            tdJson = JSON.parse(tdData);
-            // results.push({
-            //     "ID": "td-json-open",
-            //     "Status": "pass"
-            // })
-        } catch (error) {
-            throw new Error("td-json-open");
-        }
+    // check whether it is a valid JSON
+    let tdJson;
+    try {
+        tdJson = JSON.parse(tdData);
+        // results.push({
+        //     "ID": "td-json-open",
+        //     "Status": "pass"
+        // })
+    } catch (error) {
+        throw new Error("td-json-open");
+    }
 
-        // check whether it is a valid UTF-8
-        if (isUtf8(tdData)) {
-            results.push({
-                ID: "td-json-open_utf-8",
-                Status: "pass",
-            });
+    // check whether it is a valid UTF-8
+    if (isUtf8(tdData)) {
+        results.push({
+            ID: "td-json-open_utf-8",
+            Status: "pass",
+        });
+    } else {
+        throw new Error("td-json-open_utf-8");
+    }
+
+    // checking whether two interactions of the same interaction affordance type have the same names
+    // This requires to use the string version of the TD that will be passed down to the jsonvalidator library
+    const tdDataString = tdData.toString();
+
+    // Normal TD Schema validation but this allows us to test multiple assertions at once
+    try {
+        results.push(...checkVocabulary(tdJson));
+    } catch (error) {
+        logFunc({
+            ID: error,
+            Status: "fail",
+        });
+        let logName = ""; // this will be id and or title
+        if (Object.hasOwn(tdJson, "title") && Object.hasOwn(tdJson, "id")) {
+            logName = "title: " + tdJson.title + " id: " + tdJson.id;
+        } else if (Object.hasOwn(tdJson, "title")) {
+            logName = "title: " + tdJson.title;
+        } else if (Object.hasOwn(tdJson, "id")) {
+            logName = "id: " + tdJson.id;
         } else {
-            throw new Error("td-json-open_utf-8");
+            // if no id or title present, put the whole td as string
+            logName = JSON.stringify(tdJson) + "\n";
         }
+        throw new Error(logName + " : Invalid TD");
+    }
 
-        // checking whether two interactions of the same interaction affordance type have the same names
-        // This requires to use the string version of the TD that will be passed down to the jsonvalidator library
-        const tdDataString = tdData.toString();
+    // additional checks
+    results.push(...checkUniqueness(tdDataString));
+    results.push(checkContentTypeDifference(tdJson));
+    results.push(checkInstanceNameCollision(tdJson));
+    results.push(...checkSecurity(tdJson));
+    results.push(...checkMultiLangConsistency(tdJson));
+    results.push(...checkLinksRelTypeCount(tdJson));
+    results.push(...checkUriSecurity(tdJson));
+    results.push(...(await checkLinkedAffordances(tdJson)));
+    results.push(...(await checkLinkedStructure(tdJson)));
 
-        // Normal TD Schema validation but this allows us to test multiple assertions at once
-        try {
-            results.push(...checkVocabulary(tdJson));
-        } catch (error) {
-            logFunc({
-                ID: error,
-                Status: "fail",
-            });
-            let logName = ""; // this will be id and or title
-            if (Object.hasOwn(tdJson, "title") && Object.hasOwn(tdJson, "id")) {
-                logName = "title: " + tdJson.title + " id: " + tdJson.id;
-            } else if (Object.hasOwn(tdJson, "title")) {
-                logName = "title: " + tdJson.title;
-            } else if (Object.hasOwn(tdJson, "id")) {
-                logName = "id: " + tdJson.id;
+    // Iterating through assertions
+    for (let index = 0; index < assertions.length; index++) {
+        const curAssertion = assertions[index];
+
+        const schema = curAssertion;
+
+        // Validation starts here
+
+        const validPayload = validate(tdJson, schema, logFunc);
+
+        /*
+            If valid then it is not implemented
+            if error says not-impl then it is not implemented
+            If somehow error says fail then it is failed
+
+            Output is structured as follows:
+            [main assertion]:[sub assertion if exists]=[result]
+        */
+        if (schema["is-complex"]) {
+            if (validPayload.valid) {
+                results.push({
+                    ID: schema.title,
+                    Status: "not-impl",
+                    Assertion: schema.description,
+                });
+                if (Object.hasOwn(schema, "also")) {
+                    const otherAssertions = schema.also;
+                    otherAssertions.forEach(function (asser) {
+                        results.push({
+                            ID: asser,
+                            Status: "not-impl",
+                        });
+                    });
+                }
             } else {
-                // if no id or title present, put the whole td as string
-                logName = JSON.stringify(tdJson) + "\n";
+                try {
+                    const output = validPayload.ajvObject.errors[0].params.allowedValue;
+
+                    const resultStart = output.indexOf("=");
+                    const result = output.slice(resultStart + 1);
+
+                    if (result === "pass") {
+                        results.push({
+                            ID: schema.title,
+                            Status: result,
+                            Assertion: schema.description,
+                        });
+                    } else {
+                        results.push({
+                            ID: schema.title,
+                            Status: result,
+                            Comment: validPayload.ajvObject.errorsText(),
+                            Assertion: schema.description,
+                        });
+                    }
+                    if (Object.hasOwn(schema, "also")) {
+                        const otherAssertions = schema.also;
+                        otherAssertions.forEach(function (asser) {
+                            results.push({
+                                ID: asser,
+                                Status: result,
+                            });
+                        });
+                    }
+                    // there was some other error, so it is fail
+                } catch (error1) {
+                    results.push({
+                        ID: schema.title,
+                        Status: "fail",
+                        Comment: "Make sure you validate your TD before",
+                        Assertion: schema.description,
+                    });
+
+                    if (Object.hasOwn(schema, "also")) {
+                        const otherAssertions = schema.also;
+                        otherAssertions.forEach(function (asser) {
+                            results.push({
+                                ID: asser,
+                                Status: "fail",
+                                Comment: "Make sure you validate your TD before",
+                            });
+                        });
+                    }
+                }
             }
-            throw new Error(logName + " : Invalid TD");
-        }
-
-        // additional checks
-        results.push(...checkUniqueness(tdDataString));
-        results.push(checkContentTypeDifference(tdJson));
-        results.push(checkInstanceNameCollision(tdJson));
-        results.push(...checkSecurity(tdJson));
-        results.push(...checkMultiLangConsistency(tdJson));
-        results.push(...checkLinksRelTypeCount(tdJson));
-        results.push(...checkUriSecurity(tdJson));
-        results.push(...(await checkLinkedAffordances(tdJson)));
-        results.push(...(await checkLinkedStructure(tdJson)));
-
-        // Iterating through assertions
-        for (let index = 0; index < assertions.length; index++) {
-            const curAssertion = assertions[index];
-
-            const schema = curAssertion;
-
-            // Validation starts here
-
-            const validPayload = validate(tdJson, schema, logFunc);
-
-            /*
-                If valid then it is not implemented
-                if error says not-impl then it is not implemented
-                If somehow error says fail then it is failed
-
-                Output is structured as follows:
-                [main assertion]:[sub assertion if exists]=[result]
-            */
-            if (schema["is-complex"]) {
-                if (validPayload.valid) {
+        } else {
+            if (validPayload.valid) {
+                results.push({
+                    ID: schema.title,
+                    Status: "pass",
+                });
+                if (Object.hasOwn(schema, "also")) {
+                    const otherAssertions = schema.also;
+                    otherAssertions.forEach(function (asser) {
+                        results.push({
+                            ID: asser,
+                            Status: "pass",
+                            Assertion: schema.description,
+                        });
+                    });
+                }
+            } else {
+                // failed because a required is not implemented
+                if (
+                    validPayload.ajvObject.errorsText().indexOf("required") > -1 ||
+                    validPayload.ajvObject.errorsText().indexOf("must be") ||
+                    validPayload.ajvObject.errorsText().indexOf("must match")
+                ) {
+                    // failed because it doesnt have required key which is a non implemented feature
                     results.push({
                         ID: schema.title,
                         Status: "not-impl",
+                        Comment: validPayload.ajvObject.errorsText(),
                         Assertion: schema.description,
                     });
                     if (Object.hasOwn(schema, "also")) {
@@ -149,146 +237,55 @@ async function validateTD(tdData, assertions, manualAssertions, logFunc) {
                             results.push({
                                 ID: asser,
                                 Status: "not-impl",
+                                Comment: validPayload.ajvObject.errorsText(),
+                                Assertion: schema.description,
                             });
                         });
                     }
                 } else {
-                    try {
-                        const output = validPayload.ajvObject.errors[0].params.allowedValue;
-
-                        const resultStart = output.indexOf("=");
-                        const result = output.slice(resultStart + 1);
-
-                        if (result === "pass") {
-                            results.push({
-                                ID: schema.title,
-                                Status: result,
-                                Assertion: schema.description,
-                            });
-                        } else {
-                            results.push({
-                                ID: schema.title,
-                                Status: result,
-                                Comment: validPayload.ajvObject.errorsText(),
-                                Assertion: schema.description,
-                            });
-                        }
-                        if (Object.hasOwn(schema, "also")) {
-                            const otherAssertions = schema.also;
-                            otherAssertions.forEach(function (asser) {
-                                results.push({
-                                    ID: asser,
-                                    Status: result,
-                                });
-                            });
-                        }
-                        // there was some other error, so it is fail
-                    } catch (error1) {
-                        results.push({
-                            ID: schema.title,
-                            Status: "fail",
-                            Comment: "Make sure you validate your TD before",
-                            Assertion: schema.description,
-                        });
-
-                        if (Object.hasOwn(schema, "also")) {
-                            const otherAssertions = schema.also;
-                            otherAssertions.forEach(function (asser) {
-                                results.push({
-                                    ID: asser,
-                                    Status: "fail",
-                                    Comment: "Make sure you validate your TD before",
-                                });
-                            });
-                        }
-                    }
-                }
-            } else {
-                if (validPayload.valid) {
+                    // failed because of some other reason
                     results.push({
                         ID: schema.title,
-                        Status: "pass",
+                        Status: "fail",
+                        Comment: validPayload.ajvObject.errorsText(),
+                        Assertion: schema.description,
                     });
                     if (Object.hasOwn(schema, "also")) {
                         const otherAssertions = schema.also;
                         otherAssertions.forEach(function (asser) {
                             results.push({
                                 ID: asser,
-                                Status: "pass",
+                                Status: "fail",
+                                Comment: validPayload.ajvObject.errorsText(),
                                 Assertion: schema.description,
                             });
                         });
                     }
-                } else {
-                    // failed because a required is not implemented
-                    if (
-                        validPayload.ajvObject.errorsText().indexOf("required") > -1 ||
-                        validPayload.ajvObject.errorsText().indexOf("must be") ||
-                        validPayload.ajvObject.errorsText().indexOf("must match")
-                    ) {
-                        // failed because it doesnt have required key which is a non implemented feature
-                        results.push({
-                            ID: schema.title,
-                            Status: "not-impl",
-                            Comment: validPayload.ajvObject.errorsText(),
-                            Assertion: schema.description,
-                        });
-                        if (Object.hasOwn(schema, "also")) {
-                            const otherAssertions = schema.also;
-                            otherAssertions.forEach(function (asser) {
-                                results.push({
-                                    ID: asser,
-                                    Status: "not-impl",
-                                    Comment: validPayload.ajvObject.errorsText(),
-                                    Assertion: schema.description,
-                                });
-                            });
-                        }
-                    } else {
-                        // failed because of some other reason
-                        results.push({
-                            ID: schema.title,
-                            Status: "fail",
-                            Comment: validPayload.ajvObject.errorsText(),
-                            Assertion: schema.description,
-                        });
-                        if (Object.hasOwn(schema, "also")) {
-                            const otherAssertions = schema.also;
-                            otherAssertions.forEach(function (asser) {
-                                results.push({
-                                    ID: asser,
-                                    Status: "fail",
-                                    Comment: validPayload.ajvObject.errorsText(),
-                                    Assertion: schema.description,
-                                });
-                            });
-                        }
-                    }
                 }
             }
         }
+    }
 
-        results = mergeIdenticalResults(results);
-        results = createParents(results);
+    results = mergeIdenticalResults(results);
+    results = createParents(results);
 
-        // sort according to the ID in each item
-        const orderedResults = results.sort(function (a, b) {
-            const idA = a.ID;
-            const idB = b.ID;
-            if (idA < idB) {
-                return -1;
-            }
-            if (idA > idB) {
-                return 1;
-            }
+    // sort according to the ID in each item
+    const orderedResults = results.sort(function (a, b) {
+        const idA = a.ID;
+        const idB = b.ID;
+        if (idA < idB) {
+            return -1;
+        }
+        if (idA > idB) {
+            return 1;
+        }
 
-            // if ids are equal
-            return 0;
-        });
-
-        results = orderedResults.concat(manualAssertions);
-        res(results);
+        // if ids are equal
+        return 0;
     });
+
+    results = orderedResults.concat(manualAssertions);
+    return results;
 }
 
 /**
