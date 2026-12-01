@@ -54,7 +54,7 @@ module.exports = {
  **/
 const resolvePath = (object, path, defaultValue) =>
     path
-        .split(/[\.\[\]\'\"]/)
+        .split(/[.[\]'"]/)
         .filter((p) => p)
         .reduce((o, p) => (o ? o[p] : defaultValue), object);
 
@@ -75,12 +75,8 @@ function checkPropUniqueness(tdString) {
 
         const td = JSON.parse(tdString);
 
-        // no problem in interaction level
-        let tdInteractions = [];
-
         // checking whether there are properties at all, if not uniqueness is not impl
-        if (td.hasOwnProperty("properties")) {
-            tdInteractions = tdInteractions.concat(Object.keys(td.properties));
+        if (Object.hasOwn(td, "properties")) {
             // then we can add unique properties pass
             results.push({
                 ID: "td-properties_uniqueness",
@@ -97,8 +93,7 @@ function checkPropUniqueness(tdString) {
         }
 
         // similar to just before, checking whether there are actions at all, if not uniqueness is not impl
-        if (td.hasOwnProperty("actions")) {
-            tdInteractions = tdInteractions.concat(Object.keys(td.actions));
+        if (Object.hasOwn(td, "actions")) {
             results.push({
                 ID: "td-actions_uniqueness",
                 Status: "pass",
@@ -114,8 +109,7 @@ function checkPropUniqueness(tdString) {
         }
 
         // similar to just before, checking whether there are events at all, if not uniqueness is not impl
-        if (td.hasOwnProperty("events")) {
-            tdInteractions = tdInteractions.concat(Object.keys(td.events));
+        if (Object.hasOwn(td, "events")) {
             results.push({
                 ID: "td-events_uniqueness",
                 Status: "pass",
@@ -149,9 +143,9 @@ function checkPropUniqueness(tdString) {
         // trying to find where this interaction is and put results accordingly
         const td = JSON.parse(tdString);
 
-        if (td.hasOwnProperty("properties")) {
+        if (Object.hasOwn(td, "properties")) {
             const tdProperties = td.properties;
-            if (tdProperties.hasOwnProperty(interactionName)) {
+            if (Object.hasOwn(tdProperties, interactionName)) {
                 // duplicate was at properties but that fails the td-unique identifiers as well
                 results.push({
                     ID: "td-properties_uniqueness",
@@ -176,9 +170,9 @@ function checkPropUniqueness(tdString) {
             });
         }
 
-        if (td.hasOwnProperty("actions")) {
+        if (Object.hasOwn(td, "actions")) {
             const tdActions = td.actions;
-            if (tdActions.hasOwnProperty(interactionName)) {
+            if (Object.hasOwn(tdActions, interactionName)) {
                 // duplicate was at actions but that fails the td-unique identifiers as well
                 results.push({
                     ID: "td-actions_uniqueness",
@@ -202,9 +196,9 @@ function checkPropUniqueness(tdString) {
             });
         }
 
-        if (td.hasOwnProperty("events")) {
+        if (Object.hasOwn(td, "events")) {
             const tdEvents = td.events;
-            if (tdEvents.hasOwnProperty(interactionName)) {
+            if (Object.hasOwn(tdEvents, interactionName)) {
                 // duplicate was at events but that fails the td-unique identifiers as well
                 results.push({
                     ID: "td-events_uniqueness",
@@ -240,7 +234,7 @@ function checkPropUniqueness(tdString) {
  */
 function checkSecurity(td) {
     const results = [];
-    if (td.hasOwnProperty("securityDefinitions")) {
+    if (Object.hasOwn(td, "securityDefinitions")) {
         const securityDefinitionsObject = td.securityDefinitions;
         const securityDefinitions = Object.keys(securityDefinitionsObject);
 
@@ -257,9 +251,9 @@ function checkSecurity(td) {
             return results;
         }
 
-        if (td.hasOwnProperty("properties")) {
+        if (Object.hasOwn(td, "properties")) {
             // checking security in property level
-            tdProperties = Object.keys(td.properties);
+            const tdProperties = Object.keys(td.properties);
             for (let i = 0; i < tdProperties.length; i++) {
                 const curPropertyName = tdProperties[i];
                 const curProperty = td.properties[curPropertyName];
@@ -268,7 +262,7 @@ function checkSecurity(td) {
                 const curForms = curProperty.forms;
                 for (let j = 0; j < curForms.length; j++) {
                     const curForm = curForms[j];
-                    if (curForm.hasOwnProperty("security")) {
+                    if (Object.hasOwn(curForm, "security")) {
                         const curSecurity = curForm.security;
                         if (securityContains(securityDefinitions, curSecurity)) {
                             // all good
@@ -285,9 +279,9 @@ function checkSecurity(td) {
             }
         }
 
-        if (td.hasOwnProperty("actions")) {
+        if (Object.hasOwn(td, "actions")) {
             // checking security in action level
-            tdActions = Object.keys(td.actions);
+            const tdActions = Object.keys(td.actions);
             for (let i = 0; i < tdActions.length; i++) {
                 const curActionName = tdActions[i];
                 const curAction = td.actions[curActionName];
@@ -296,7 +290,7 @@ function checkSecurity(td) {
                 const curForms = curAction.forms;
                 for (let j = 0; j < curForms.length; j++) {
                     const curForm = curForms[j];
-                    if (curForm.hasOwnProperty("security")) {
+                    if (Object.hasOwn(curForm, "security")) {
                         const curSecurity = curForm.security;
                         if (securityContains(securityDefinitions, curSecurity)) {
                             // all good
@@ -313,9 +307,9 @@ function checkSecurity(td) {
             }
         }
 
-        if (td.hasOwnProperty("events")) {
+        if (Object.hasOwn(td, "events")) {
             // checking security in event level
-            tdEvents = Object.keys(td.events);
+            const tdEvents = Object.keys(td.events);
             for (let i = 0; i < tdEvents.length; i++) {
                 const curEventName = tdEvents[i];
                 const curEvent = td.events[curEventName];
@@ -324,7 +318,7 @@ function checkSecurity(td) {
                 const curForms = curEvent.forms;
                 for (let j = 0; j < curForms.length; j++) {
                     const curForm = curForms[j];
-                    if (curForm.hasOwnProperty("security")) {
+                    if (Object.hasOwn(curForm, "security")) {
                         const curSecurity = curForm.security;
                         if (securityContains(securityDefinitions, curSecurity)) {
                             // all good
@@ -382,7 +376,7 @@ function checkMultiLangConsistency(td) {
     const isTdTitlesDescriptions = []; // an array of boolean values to check td-titles-descriptions assertion
 
     // checking root
-    if (td.hasOwnProperty("titles")) {
+    if (Object.hasOwn(td, "titles")) {
         const rootTitlesObject = td.titles;
         const rootTitles = Object.keys(rootTitlesObject);
         multiLang.push(rootTitles);
@@ -390,12 +384,12 @@ function checkMultiLangConsistency(td) {
         isTdTitlesDescriptions.push({ ["root_title"]: isStringObjectKeyValue(td.title, rootTitlesObject) });
     }
 
-    if (td.hasOwnProperty("descriptions")) {
+    if (Object.hasOwn(td, "descriptions")) {
         const rootDescriptionsObject = td.descriptions;
         const rootDescriptions = Object.keys(rootDescriptionsObject);
         multiLang.push(rootDescriptions);
         // check whether description exists in descriptions
-        if (td.hasOwnProperty("description")) {
+        if (Object.hasOwn(td, "description")) {
             isTdTitlesDescriptions.push({
                 ["root_description"]: isStringObjectKeyValue(td.description, rootDescriptionsObject),
             });
@@ -403,18 +397,18 @@ function checkMultiLangConsistency(td) {
     }
 
     // checking inside each interaction
-    if (td.hasOwnProperty("properties")) {
+    if (Object.hasOwn(td, "properties")) {
         // checking security in property level
-        tdProperties = Object.keys(td.properties);
+        const tdProperties = Object.keys(td.properties);
         for (let i = 0; i < tdProperties.length; i++) {
             const curPropertyName = tdProperties[i];
             const curProperty = td.properties[curPropertyName];
 
-            if (curProperty.hasOwnProperty("titles")) {
+            if (Object.hasOwn(curProperty, "titles")) {
                 const titlesKeys = Object.keys(curProperty.titles);
                 multiLang.push(titlesKeys);
                 // checking if title exists in titles
-                if (curProperty.hasOwnProperty("title")) {
+                if (Object.hasOwn(curProperty, "title")) {
                     isTdTitlesDescriptions.push({
                         ["property_" + curPropertyName + "_title"]: isStringObjectKeyValue(
                             curProperty.title,
@@ -424,11 +418,11 @@ function checkMultiLangConsistency(td) {
                 }
             }
 
-            if (curProperty.hasOwnProperty("descriptions")) {
+            if (Object.hasOwn(curProperty, "descriptions")) {
                 const descriptionsKeys = Object.keys(curProperty.descriptions);
                 multiLang.push(descriptionsKeys);
                 // checking if description exists in descriptions
-                if (curProperty.hasOwnProperty("description")) {
+                if (Object.hasOwn(curProperty, "description")) {
                     isTdTitlesDescriptions.push({
                         ["property_" + curPropertyName + "_desc"]: isStringObjectKeyValue(
                             curProperty.description,
@@ -440,18 +434,18 @@ function checkMultiLangConsistency(td) {
         }
     }
 
-    if (td.hasOwnProperty("actions")) {
+    if (Object.hasOwn(td, "actions")) {
         // checking security in action level
-        tdActions = Object.keys(td.actions);
+        const tdActions = Object.keys(td.actions);
         for (let i = 0; i < tdActions.length; i++) {
             const curActionName = tdActions[i];
             const curAction = td.actions[curActionName];
 
-            if (curAction.hasOwnProperty("titles")) {
+            if (Object.hasOwn(curAction, "titles")) {
                 const titlesKeys = Object.keys(curAction.titles);
                 multiLang.push(titlesKeys);
                 // checking if title exists in titles
-                if (curAction.hasOwnProperty("title")) {
+                if (Object.hasOwn(curAction, "title")) {
                     isTdTitlesDescriptions.push({
                         ["action_" + curActionName + "_title"]: isStringObjectKeyValue(
                             curAction.title,
@@ -461,11 +455,11 @@ function checkMultiLangConsistency(td) {
                 }
             }
 
-            if (curAction.hasOwnProperty("descriptions")) {
+            if (Object.hasOwn(curAction, "descriptions")) {
                 const descriptionsKeys = Object.keys(curAction.descriptions);
                 multiLang.push(descriptionsKeys);
                 // checking if description exists in descriptions
-                if (curAction.hasOwnProperty("description")) {
+                if (Object.hasOwn(curAction, "description")) {
                     isTdTitlesDescriptions.push({
                         ["action_" + curActionName + "_desc"]: isStringObjectKeyValue(
                             curAction.description,
@@ -477,29 +471,29 @@ function checkMultiLangConsistency(td) {
         }
     }
 
-    if (td.hasOwnProperty("events")) {
+    if (Object.hasOwn(td, "events")) {
         // checking security in event level
-        tdEvents = Object.keys(td.events);
+        const tdEvents = Object.keys(td.events);
         for (let i = 0; i < tdEvents.length; i++) {
             const curEventName = tdEvents[i];
             const curEvent = td.events[curEventName];
 
-            if (curEvent.hasOwnProperty("titles")) {
+            if (Object.hasOwn(curEvent, "titles")) {
                 const titlesKeys = Object.keys(curEvent.titles);
                 multiLang.push(titlesKeys);
                 // checking if title exists in titles
-                if (curEvent.hasOwnProperty("title")) {
+                if (Object.hasOwn(curEvent, "title")) {
                     isTdTitlesDescriptions.push({
                         ["event_" + curEventName + "_title"]: isStringObjectKeyValue(curEvent.title, curEvent.titles),
                     });
                 }
             }
 
-            if (curEvent.hasOwnProperty("descriptions")) {
+            if (Object.hasOwn(curEvent, "descriptions")) {
                 const descriptionsKeys = Object.keys(curEvent.descriptions);
                 multiLang.push(descriptionsKeys);
                 // checking if description exists in descriptions
-                if (curEvent.hasOwnProperty("description")) {
+                if (Object.hasOwn(curEvent, "description")) {
                     isTdTitlesDescriptions.push({
                         ["event_" + curEventName + "_desc"]: isStringObjectKeyValue(
                             curEvent.description,
@@ -664,7 +658,7 @@ function isStringObjectKeyValue(searchedString, searchedObject) {
  *
  * @param {Array<string>} myMultiLangArray The language array to check
  */
-function checkAzeri(myMultiLangArray) {
+function _checkAzeri(myMultiLangArray) { // eslint-disable-line no-unused-vars
     for (let index = 0; index < myMultiLangArray.length; index++) {
         const element = myMultiLangArray[index];
         if (element === "az") {
@@ -689,12 +683,12 @@ function checkAzeri(myMultiLangArray) {
 function checkLinksRelTypeCount(td) {
     const results = [];
 
-    if (td.hasOwnProperty("links")) {
+    if (Object.hasOwn(td, "links")) {
         // links exist, check if there is rel type
         let typeCount = 0;
         for (let i = 0; i < td.links.length; i++) {
             const element = td.links[i];
-            if (element.hasOwnProperty("rel")) {
+            if (Object.hasOwn(element, "rel")) {
                 if (element.rel === "type") {
                     typeCount++;
                 }
@@ -741,7 +735,7 @@ function checkLinksRelTypeCount(td) {
  */
 function checkUriSecurity(td) {
     const results = [];
-    if (td.hasOwnProperty("securityDefinitions")) {
+    if (Object.hasOwn(td, "securityDefinitions")) {
         const securityDefinitionsObject = td.securityDefinitions;
         const securityDefinitionsNames = Object.keys(securityDefinitionsObject);
 
@@ -749,9 +743,9 @@ function checkUriSecurity(td) {
         for (let index = 0; index < securityDefinitionsNames.length; index++) {
             const curSecurityDefinition = securityDefinitionsObject[securityDefinitionsNames[index]];
             if (curSecurityDefinition.scheme === "apikey") {
-                if (curSecurityDefinition.hasOwnProperty("in")) {
+                if (Object.hasOwn(curSecurityDefinition, "in")) {
                     if (curSecurityDefinition.in === "uri") {
-                        if (curSecurityDefinition.hasOwnProperty("name")) {
+                        if (Object.hasOwn(curSecurityDefinition, "name")) {
                             securityUriVariables.push(curSecurityDefinition.name);
                         }
                     }
@@ -775,12 +769,12 @@ function checkUriSecurity(td) {
             let uriVariablesResult = "not-impl";
             let uriVariablesDistinctResult = "not-impl";
             let rootUriVariables = [];
-            if (td.hasOwnProperty("uriVariables")) {
+            if (Object.hasOwn(td, "uriVariables")) {
                 rootUriVariables = Object.keys(td.uriVariables);
             }
-            if (td.hasOwnProperty("properties")) {
+            if (Object.hasOwn(td, "properties")) {
                 // checking security in property level
-                tdProperties = Object.keys(td.properties);
+                const tdProperties = Object.keys(td.properties);
                 for (let i = 0; i < tdProperties.length; i++) {
                     const curPropertyName = tdProperties[i];
                     const curProperty = td.properties[curPropertyName];
@@ -788,7 +782,7 @@ function checkUriSecurity(td) {
                     const curForms = curProperty.forms;
                     for (let j = 0; j < curForms.length; j++) {
                         const curForm = curForms[j];
-                        if (curForm.hasOwnProperty("href")) {
+                        if (Object.hasOwn(curForm, "href")) {
                             const curHref = curForm.href;
                             // bottom thing is taken from https://stackoverflow.com/a/5582621/3806426
                             if (securityUriVariables.some((v) => curHref.includes(v))) {
@@ -800,8 +794,8 @@ function checkUriSecurity(td) {
                         }
                     }
                     // part for the check of td-security-uri-variables-distinct
-                    if (curProperty.hasOwnProperty("uriVariables")) {
-                        curPropertyUriVariables = Object.keys(curProperty.uriVariables);
+                    if (Object.hasOwn(curProperty, "uriVariables")) {
+                        const curPropertyUriVariables = Object.keys(curProperty.uriVariables);
                         curPropertyUriVariables.push(...rootUriVariables);
                         if (curPropertyUriVariables.length > 0) {
                             // there are urivariables somewhere at least
@@ -828,9 +822,9 @@ function checkUriSecurity(td) {
                 }
             }
 
-            if (td.hasOwnProperty("actions")) {
+            if (Object.hasOwn(td, "actions")) {
                 // checking security in property level
-                tdActions = Object.keys(td.actions);
+                const tdActions = Object.keys(td.actions);
                 for (let i = 0; i < tdActions.length; i++) {
                     const curActionName = tdActions[i];
                     const curAction = td.actions[curActionName];
@@ -838,7 +832,7 @@ function checkUriSecurity(td) {
                     const curForms = curAction.forms;
                     for (let j = 0; j < curForms.length; j++) {
                         const curForm = curForms[j];
-                        if (curForm.hasOwnProperty("href")) {
+                        if (Object.hasOwn(curForm, "href")) {
                             const curHref = curForm.href;
                             // bottom thing is taken from https://stackoverflow.com/a/5582621/3806426
                             if (securityUriVariables.some((v) => curHref.includes(v))) {
@@ -850,8 +844,8 @@ function checkUriSecurity(td) {
                         }
                     }
                     // part for the check of td-security-uri-variables-distinct
-                    if (curAction.hasOwnProperty("uriVariables")) {
-                        curActionUriVariables = Object.keys(curAction.uriVariables);
+                    if (Object.hasOwn(curAction, "uriVariables")) {
+                        const curActionUriVariables = Object.keys(curAction.uriVariables);
                         curActionUriVariables.push(...rootUriVariables);
                         if (curActionUriVariables.length > 0) {
                             // there are urivariables somewhere at least
@@ -878,9 +872,9 @@ function checkUriSecurity(td) {
                 }
             }
 
-            if (td.hasOwnProperty("events")) {
+            if (Object.hasOwn(td, "events")) {
                 // checking security in property level
-                tdEvents = Object.keys(td.events);
+                const tdEvents = Object.keys(td.events);
                 for (let i = 0; i < tdEvents.length; i++) {
                     const curEventName = tdEvents[i];
                     const curEvent = td.events[curEventName];
@@ -888,7 +882,7 @@ function checkUriSecurity(td) {
                     const curForms = curEvent.forms;
                     for (let j = 0; j < curForms.length; j++) {
                         const curForm = curForms[j];
-                        if (curForm.hasOwnProperty("href")) {
+                        if (Object.hasOwn(curForm, "href")) {
                             const curHref = curForm.href;
                             // bottom thing is taken from https://stackoverflow.com/a/5582621/3806426
                             if (securityUriVariables.some((v) => curHref.includes(v))) {
@@ -900,8 +894,8 @@ function checkUriSecurity(td) {
                         }
                     }
                     // part for the check of td-security-uri-variables-distinct
-                    if (curEvent.hasOwnProperty("uriVariables")) {
-                        curEventUriVariables = Object.keys(curEvent.uriVariables);
+                    if (Object.hasOwn(curEvent, "uriVariables")) {
+                        const curEventUriVariables = Object.keys(curEvent.uriVariables);
                         curEventUriVariables.push(...rootUriVariables);
                         if (curEventUriVariables.length > 0) {
                             // there are urivariables somewhere at least
@@ -938,13 +932,6 @@ function checkUriSecurity(td) {
             });
             return results;
         }
-
-        // no security used non defined scheme, passed test
-        results.push({
-            ID: "td-security-scheme-name",
-            Status: "pass",
-        });
-        return results;
     }
     return results;
 }
@@ -958,7 +945,7 @@ function checkUriSecurity(td) {
  */
 function checkTmOptionalPointer(td) {
     const results = [];
-    if (td.hasOwnProperty("tm:optional")) {
+    if (Object.hasOwn(td, "tm:optional")) {
         td["tm:optional"].forEach((element) => {
             // However, tm: optional values start with / so it should be removed first
             element = element.substring(1);

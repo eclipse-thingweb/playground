@@ -89,11 +89,11 @@ function validateTM(tmData, assertions, manualAssertions, loggingFunction) {
             Status: "fail",
         });
         let logName = ""; // this will be id and or title
-        if (tmJson.hasOwnProperty("title") && tmJson.hasOwnProperty("id")) {
+        if (Object.hasOwn(tmJson,"title") && Object.hasOwn(tmJson,"id")) {
             logName = "title: " + tmJson.title + " id: " + tmJson.id;
-        } else if (tmJson.hasOwnProperty("title")) {
+        } else if (Object.hasOwn(tmJson,"title")) {
             logName = "title: " + tmJson.title;
-        } else if (tmJson.hasOwnProperty("id")) {
+        } else if (Object.hasOwn(tmJson,"id")) {
             logName = "id: " + tmJson.id;
         } else {
             // if no id or title present, put the whole td as string
@@ -139,7 +139,7 @@ function validateTM(tmData, assertions, manualAssertions, loggingFunction) {
                     ID: schema.title,
                     Status: "not-impl",
                 });
-                if (schema.hasOwnProperty("also")) {
+                if (Object.hasOwn(schema,"also")) {
                     const otherAssertions = schema.also;
                     otherAssertions.forEach(function (asser) {
                         results.push({
@@ -167,7 +167,7 @@ function validateTM(tmData, assertions, manualAssertions, loggingFunction) {
                             Comment: validPayload.ajvObject.errorsText(),
                         });
                     }
-                    if (schema.hasOwnProperty("also")) {
+                    if (Object.hasOwn(schema,"also")) {
                         const otherAssertions = schema.also;
                         otherAssertions.forEach(function (asser) {
                             results.push({
@@ -184,7 +184,7 @@ function validateTM(tmData, assertions, manualAssertions, loggingFunction) {
                         Comment: "Make sure you validate your TM before",
                     });
 
-                    if (schema.hasOwnProperty("also")) {
+                    if (Object.hasOwn(schema,"also")) {
                         const otherAssertions = schema.also;
                         otherAssertions.forEach(function (asser) {
                             results.push({
@@ -202,7 +202,7 @@ function validateTM(tmData, assertions, manualAssertions, loggingFunction) {
                     ID: schema.title,
                     Status: "pass",
                 });
-                if (schema.hasOwnProperty("also")) {
+                if (Object.hasOwn(schema,"also")) {
                     const otherAssertions = schema.also;
                     otherAssertions.forEach(function (asser) {
                         results.push({
@@ -220,7 +220,7 @@ function validateTM(tmData, assertions, manualAssertions, loggingFunction) {
                         Status: "not-impl",
                         Comment: validPayload.ajvObject.errorsText(),
                     });
-                    if (schema.hasOwnProperty("also")) {
+                    if (Object.hasOwn(schema,"also")) {
                         const otherAssertions = schema.also;
                         otherAssertions.forEach(function (asser) {
                             results.push({
@@ -237,7 +237,7 @@ function validateTM(tmData, assertions, manualAssertions, loggingFunction) {
                         Status: "fail",
                         Comment: validPayload.ajvObject.errorsText(),
                     });
-                    if (schema.hasOwnProperty("also")) {
+                    if (Object.hasOwn(schema,"also")) {
                         const otherAssertions = schema.also;
                         otherAssertions.forEach(function (asser) {
                             results.push({
@@ -256,7 +256,7 @@ function validateTM(tmData, assertions, manualAssertions, loggingFunction) {
     results = createParents(results);
 
     // sort according to the ID in each item
-    orderedResults = results.sort(function (a, b) {
+    const orderedResults = results.sort(function (a, b) {
         const idA = a.ID;
         const idB = b.ID;
         if (idA < idB) {
@@ -315,6 +315,7 @@ function checkTMVocabulary(tmJson) {
  * @returns {array} results array
  */
 
+// eslint-disable-next-line no-unused-vars
 function validateTmPlaceholder(tmObj, results) {
     const scopedResults = [];
     let FOUND_TM_PLACEHOLDER = false;

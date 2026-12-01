@@ -110,7 +110,7 @@ if (myArguments.mergeOnly) {
         const fileJSON = assertManualToJson(fileCSV);
         fileArray.push(fileJSON);
     }
-    mergeReports(fileArray).then((element) => {});
+    mergeReports(fileArray).then(() => {});
 } else {
     // do nothing
 }
@@ -132,7 +132,7 @@ if (inputArray === undefined) {
  *================================================================================================**/
 
 if (myArguments.type === "TD") {
-    for (input of inputArray) {
+    for (const input of inputArray) {
         if (myArguments.assertions === true) {
             tdAssertionReport(input);
         } else if (myArguments.openApi === true) {
@@ -153,7 +153,7 @@ if (myArguments.type === "TD") {
 
 if (myArguments.type === "TM") {
     console.log("Checking TMs...");
-    for (input of inputArray) {
+    for (const input of inputArray) {
         if (myArguments.assertions === true) {
             console.log("Checking Assertions...");
             tmAssertionReport(input);
@@ -181,7 +181,6 @@ function tdAssertionReport(inputParam) {
     let manualAssertions;
 
     let numberOfFilesAssertion = 0;
-    let numberOfFilesMerge = 0;
 
     const bar = new cliProgress.SingleBar(
         {
@@ -210,7 +209,6 @@ function tdAssertionReport(inputParam) {
                 numberOfFilesAssertion++;
             } else if (el.endsWith(".csv")) {
                 tdsToMerge.push(assertManualToJson(fs.readFileSync(el, "utf-8")));
-                numberOfFilesMerge++;
             } else {
                 console.log("CANNOT HANDLE file of list: ", el);
             }
@@ -224,7 +222,6 @@ function tdAssertionReport(inputParam) {
                 numberOfFilesAssertion++;
             } else if (el.endsWith(".csv")) {
                 tdsToMerge.push(assertManualToJson(fs.readFileSync(path.join(inputParam, el), "utf-8")));
-                numberOfFilesMerge++;
             } else {
                 console.log("CANNOT HANDLE file in dir: ", path.join(inputParam, el));
             }
@@ -236,10 +233,9 @@ function tdAssertionReport(inputParam) {
             tdsToCheck.push(fs.readFileSync(inputParam));
             numberOfFilesAssertion++;
         } else if (inputParam.endsWith(".csv")) {
-            tdsToMerge.push(assertManualToJson(fs.readFileSync(input, "utf-8")));
-            numberOfFilesMerge++;
+            tdsToMerge.push(assertManualToJson(fs.readFileSync(inputParam, "utf-8")));
         } else {
-            console.log("CANNOT HANDLE file: ", el);
+            console.log("CANNOT HANDLE file: ", inputParam);
             return;
         }
     }
@@ -249,7 +245,7 @@ function tdAssertionReport(inputParam) {
     });
 
     bar.start(numberOfFilesAssertion, 0);
-    assertTd(tdsToCheck, assertType, tdsToMerge, manualAssertions, doneEventEmitter).then(() => {
+    assertTd(tdsToCheck, assertType, tdsToMerge, manualAssertions, doneEventEmitter, inputParam).then(() => {
         bar.stop();
         mergeReports(tdsToMerge);
     });
@@ -260,12 +256,12 @@ function tdAssertionReport(inputParam) {
  * @param {*} tds One or more td to do assertion testing
  * @param {*} type "file", "list" or "dir" are valid types
  */
-function assertTd(tds, type, tdsToMerge, manualAssertions, doneEventEmitter) {
+function assertTd(tds, type, tdsToMerge, manualAssertions, doneEventEmitter, inputName) {
     return new Promise((res, rej) => {
         if (tds.length > 0) {
             tdAssertions(tds, fileLoader, logFunc, manualAssertions, doneEventEmitter).then(async (results) => {
                 if (type === "file") {
-                    outReport(results, "assertionsTest_", input);
+                    outReport(results, "assertionsTest_", inputName);
                     res();
                 } else if (type === "list" || type === "dir") {
                     if (myArguments.assertionNoMerge) {
@@ -735,7 +731,6 @@ function tmAssertionReport(inputParam) {
     }
 
     let numberOfFilesAssertion = 0;
-    let numberOfFilesMerge = 0;
 
     const bar = new cliProgress.SingleBar(
         { format: "progress [{bar}] {percentage}% | TM Name: {tmName} | {value}/{total} \n" },
@@ -751,7 +746,6 @@ function tmAssertionReport(inputParam) {
                 numberOfFilesAssertion++;
             } else if (el.endsWith(".csv")) {
                 tmsToMerge.push(assertManualToJson(fs.readFileSync(el, "utf-8")));
-                numberOfFilesMerge++;
             } else {
                 console.log("CANNOT HANDLE file of list: ", el);
             }
@@ -765,7 +759,6 @@ function tmAssertionReport(inputParam) {
                 numberOfFilesAssertion++;
             } else if (el.endsWith(".csv")) {
                 tmsToMerge.push(assertManualToJson(fs.readFileSync(path.join(inputParam, el), "utf-8")));
-                numberOfFilesMerge++;
             } else {
                 console.log("CANNOT HANDLE file in dir: ", path.join(inputParam, el));
             }
@@ -778,9 +771,8 @@ function tmAssertionReport(inputParam) {
             numberOfFilesAssertion++;
         } else if (inputParam.endsWith(".csv")) {
             tmsToMerge.push(assertManualToJson(fs.readFileSync(inputParam, "utf-8")));
-            numberOfFilesMerge++;
         } else {
-            console.log("CANNOT HANDLE file: ", el);
+            console.log("CANNOT HANDLE file: ", inputParam);
             return;
         }
     }
@@ -790,7 +782,7 @@ function tmAssertionReport(inputParam) {
     });
 
     bar.start(numberOfFilesAssertion, 0);
-    assertTm(tmsToCheck, assertType, tmsToMerge, manualAssertions, doneEventEmitter).then(() => {
+    assertTm(tmsToCheck, assertType, tmsToMerge, manualAssertions, doneEventEmitter, inputParam).then(() => {
         setTimeout(() => {
             bar.stop();
         }, 100);
@@ -992,12 +984,12 @@ function tmCoreValidation(input) {
  * @param {*} tms One or more td to do assertion testing
  * @param {*} type "file", "list" or "dir" are valid types
  */
-function assertTm(tms, type, tmsToMerge, manualAssertions, doneEventEmitter) {
+function assertTm(tms, type, tmsToMerge, manualAssertions, doneEventEmitter, inputName) {
     return new Promise((res, rej) => {
         if (tms.length > 0) {
             tmAssertions(tms, fileLoader, logFunc, manualAssertions, doneEventEmitter).then((results) => {
                 if (type === "file") {
-                    outReport(results, "tmAssertionsTest_", input);
+                    outReport(results, "tmAssertionsTest_", inputName);
                     res();
                 } else if (type === "list" || type === "dir") {
                     if (myArguments.assertionNoMerge) {

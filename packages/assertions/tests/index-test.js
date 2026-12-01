@@ -80,7 +80,7 @@ function fileLoad(loc) {
 }
 
 tdAsserter([simpleTD], fileLoad).then(
-    (result) => {
+    () => {
         console.log("OKAY");
         // console.log(result.merged)
         // console.log(result)

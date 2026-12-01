@@ -13,7 +13,6 @@
  *  SPDX-License-Identifier: EPL-2.0 OR W3C-20150513
  */
 
-const { defaultLookup } = require("./definitions");
 
 /**
  * Applies the specified callback to every element of an object

@@ -34,6 +34,7 @@ module.exports = {
  * @param {function} logFunc Logging function
  * @returns {{valid: boolean, ajvObject: object}} true if validation passes, else false
  */
+// eslint-disable-next-line no-unused-vars
 function validate(jsonData, schema, logFunc) {
     // Validation starts here
 
@@ -73,7 +74,7 @@ function mergeIdenticalResults(results) {
             // there is a second one
 
             // check if it already exists
-            if (identicalResults.hasOwnProperty(curId)) {
+            if (Object.hasOwn(identicalResults,curId)) {
                 // push if it already exists
                 identicalResults[curId].push(curResult.Status);
             } else {
@@ -128,7 +129,7 @@ function mergeIdenticalResults(results) {
  */
 function createParents(results) {
     const parentsJson = {};
-    results.forEach((curResult, index) => {
+    results.forEach((curResult) => {
         const curId = curResult.ID;
         const underScoreLoc = curId.indexOf("_");
         if (underScoreLoc === -1) {
@@ -136,7 +137,7 @@ function createParents(results) {
         } else {
             const parentResultID = curId.slice(0, underScoreLoc);
             // if it already exists push otherwise create an array and push
-            if (parentsJson.hasOwnProperty(parentResultID)) {
+            if (Object.hasOwn(parentsJson,parentResultID)) {
                 parentsJson[parentResultID].push(curResult);
             } else {
                 parentsJson[parentResultID] = [];
@@ -154,8 +155,8 @@ function createParents(results) {
         "Status": "not-impl"
     */
 
-    parentsJsonArray = Object.getOwnPropertyNames(parentsJson);
-    parentsJsonArray.forEach((curParentName, indexParent) => {
+    const parentsJsonArray = Object.getOwnPropertyNames(parentsJson);
+    parentsJsonArray.forEach((curParentName) => {
         const curParent = parentsJson[curParentName];
 
         for (let index = 0; index < curParent.length; index++) {

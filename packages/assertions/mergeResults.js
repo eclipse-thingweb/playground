@@ -107,7 +107,7 @@ function mergeResults(results, doneCallback) {
             // this is a child assertion
             const childResult = item[1][0];
             const parentID = curId.slice(0, underScoreLoc);
-            if (parentsJson.hasOwnProperty(parentID)) {
+            if (Object.hasOwn(parentsJson, parentID)) {
                 parentsJson[parentID].push(childResult);
             } else {
                 parentsJson[parentID] = [];
@@ -115,8 +115,8 @@ function mergeResults(results, doneCallback) {
             }
         }
         // console.log
-        parentsJsonArray = Object.getOwnPropertyNames(parentsJson);
-        parentsJsonArray.forEach((curParentId, indexParent) => {
+        const parentsJsonArray = Object.getOwnPropertyNames(parentsJson);
+        parentsJsonArray.forEach((curParentId) => {
             const curParent = parentsJson[curParentId];
 
             for (let index = 0; index < curParent.length; index++) {
@@ -197,7 +197,7 @@ function getComment(
 // }
 
 function resultMerger(results) {
-    return new Promise((res, rej) => {
+    return new Promise((res) => {
         mergeResults(results, (mergedResults) => {
             const jsonMerged = [];
             mergedResults.forEach((data, id) => {

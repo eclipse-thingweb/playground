@@ -81,7 +81,7 @@ const manualContent = fs.readFileSync(manualPath, "utf-8");
 const myManual = tdAsserter.manualToJson(manualContent);
 
 tdAsserter([simpleTD], fileLoad, /* no logging*/ () => {}, myManual).then(
-    (result) => {
+    () => {
         console.log("OKAY");
     },
     (err) => {

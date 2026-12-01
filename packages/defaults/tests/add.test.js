@@ -19,7 +19,6 @@
  */
 
 const fs = require("fs");
-const { TestScheduler } = require("jest");
 const { addDefaults } = require("../index.js");
 
 fs.mkdirSync("./out", { recursive: true });

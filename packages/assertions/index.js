@@ -87,7 +87,7 @@ async function tdAssertions(tdStrings, fileLoader, logFunc, givenManual, doneEve
         Promise.all(loadProm).then(
             (promResults) => {
                 const assertionSchemas = promResults.shift();
-                const tdSchema = promResults.shift();
+                promResults.shift(); // td schema - loaded for side effects
                 const manualAssertionsJSON =
                     givenManual === undefined ? manualToJson(promResults.shift().toString()) : givenManual;
 
@@ -202,7 +202,7 @@ function tmAssertions(tmStrings, fileLoader, logFunc, givenManual, doneEventEmit
             (promResults) => {
                 const assertionSchemas = promResults.shift();
                 // ! Is needed, do not remove!
-                const tmSchema = promResults.shift();
+                promResults.shift(); // tm schema - loaded for side effects
                 const manualAssertionsJSON =
                     givenManual === undefined ? manualToJson(promResults.shift().toString()) : givenManual;
 
@@ -280,10 +280,10 @@ function collectAssertionSchemas(assertionsDirectory, assertionsList, loadFuncti
         const assertionProms = [];
         loadFunction(assertionsList).then(
             (assertionNames) => {
-                assertionsListLocation = JSON.parse(assertionNames);
+                const assertionsListLocation = JSON.parse(assertionNames);
                 assertionsListLocation.forEach((curAssertion) => {
                     assertionProms.push(
-                        new Promise((resolve, reject) => {
+                        new Promise((resolve) => {
                             const schemaLocation = path.join(assertionsDirectory, curAssertion);
                             loadFunction(schemaLocation).then((schemaRaw) => {
                                 const schemaJSON = JSON.parse(schemaRaw);

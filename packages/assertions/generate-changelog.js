@@ -17,9 +17,8 @@
  *                           Includes and Globals
  *======================================================================== **/
 // JSON to CSV and vice versa libraries
-const Json2CsvParser = require("json2csv").Parser;
 const csvjson = require("csvjson");
-const { readFileSync, writeFileSync, existsSync, fstat } = require("fs");
+const { readFileSync, writeFileSync, existsSync } = require("fs");
 const path = require("path");
 
 const CHANGE_TYPES = ["added", "removed", "renamed", "line-change", "description"];
@@ -121,7 +120,7 @@ const myArgs = process.argv.slice(2);
 
 if (myArgs.length <= 1 || myArgs.length > 3) {
     console.log(helpMessage);
-    return -1;
+    process.exit(1);
 } else {
     oldCsvPath = myArgs[0].trim();
     newCsvPath = myArgs[1].trim();
@@ -214,20 +213,19 @@ function inspectNewAssertion(newAssertion) {
 
     const notFound = oldAssertionIndex === -1;
     if (notFound) {
-        const sameDescriptionIndex = oldCsvTable.findIndex((assertion) => {
-            return newAssertion.Assertion === assertion.Assertion;
-        });
-
-        const sameDescriptionFound = sameDescriptionIndex !== -1;
-
         // ! Checking on same description is not reliable for now because of different assertions with same descriptions.
         // ! Code can be used once that issue is solved
-        if (false) {
-            const sameDescriptionAssertion = oldCsvTable[sameDescriptionIndex];
-            changeLogs.addLog(newAssertion.ID, "renamed", sameDescriptionAssertion);
-        } else {
-            changeLogs.addLog(newAssertion.ID, "added");
-        }
+        // const sameDescriptionIndex = oldCsvTable.findIndex((assertion) => {
+        //     return newAssertion.Assertion === assertion.Assertion;
+        // });
+        // const sameDescriptionFound = sameDescriptionIndex !== -1;
+        // if (sameDescriptionFound) {
+        //     const sameDescriptionAssertion = oldCsvTable[sameDescriptionIndex];
+        //     changeLogs.addLog(newAssertion.ID, "renamed", sameDescriptionAssertion);
+        // } else {
+        //     changeLogs.addLog(newAssertion.ID, "added");
+        // }
+        changeLogs.addLog(newAssertion.ID, "added");
     } else {
         // Check if assertion was moved to a new line
         const newAssertionIndex = newCsvTable.findIndex((assertion) => {
@@ -244,10 +242,10 @@ function inspectNewAssertion(newAssertion) {
         if (newAssertion.Assertion !== oldCsvTable[oldAssertionIndex].Assertion) {
             // Assertion Descriptions are not strictly equal, but maybe the change is only in punctuation
             // Remove punctuation then check again
-            const newDes = newAssertion.Assertion.replace(/[^\w\s\']|_/g, "")
+            const newDes = newAssertion.Assertion.replace(/[^\w\s']|_/g, "")
                 .replace(/\s+/g, " ")
                 .trim();
-            const oldDesc = newAssertion.Assertion.replace(/[^\w\s\']|_/g, "")
+            const oldDesc = newAssertion.Assertion.replace(/[^\w\s']|_/g, "")
                 .replace(/\s+/g, " ")
                 .trim();
 

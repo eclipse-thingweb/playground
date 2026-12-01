@@ -14,7 +14,7 @@
  */
 
 const { exec } = require("child_process");
-const { fstat, existsSync } = require("fs");
+const { existsSync } = require("fs");
 const path = require("path");
 const coreExampleTds = path.join(
     path.dirname(require.resolve("@thing-description-playground/core/package.json")),
@@ -34,7 +34,7 @@ const processStack = {
      */
     add(command, comment, cbTest) {
         this.stack.push(
-            new Promise((res, rej) => {
+            new Promise((res) => {
                 const details = {
                     sOut: "",
                     sErr: "",

@@ -51,7 +51,8 @@ module.exports = validateTD;
  * @param {Function} logFunc Logging function
  */
 async function validateTD(tdData, assertions, manualAssertions, logFunc) {
-    return new Promise(async (res, rej) => {
+    // eslint-disable-next-line no-async-promise-executor
+    return new Promise(async (res) => {
         // a JSON file that will be returned containing the result for each assertion as a JSON Object
         let results = [];
         // !!! uses console info on purpose, to be able to deactivate it, without overwriting console.log !!!
@@ -93,11 +94,11 @@ async function validateTD(tdData, assertions, manualAssertions, logFunc) {
                 Status: "fail",
             });
             let logName = ""; // this will be id and or title
-            if (tdJson.hasOwnProperty("title") && tdJson.hasOwnProperty("id")) {
+            if (Object.hasOwn(tdJson, "title") && Object.hasOwn(tdJson, "id")) {
                 logName = "title: " + tdJson.title + " id: " + tdJson.id;
-            } else if (tdJson.hasOwnProperty("title")) {
+            } else if (Object.hasOwn(tdJson, "title")) {
                 logName = "title: " + tdJson.title;
-            } else if (tdJson.hasOwnProperty("id")) {
+            } else if (Object.hasOwn(tdJson, "id")) {
                 logName = "id: " + tdJson.id;
             } else {
                 // if no id or title present, put the whole td as string
@@ -142,7 +143,7 @@ async function validateTD(tdData, assertions, manualAssertions, logFunc) {
                         Status: "not-impl",
                         Assertion: schema.description,
                     });
-                    if (schema.hasOwnProperty("also")) {
+                    if (Object.hasOwn(schema, "also")) {
                         const otherAssertions = schema.also;
                         otherAssertions.forEach(function (asser) {
                             results.push({
@@ -172,7 +173,7 @@ async function validateTD(tdData, assertions, manualAssertions, logFunc) {
                                 Assertion: schema.description,
                             });
                         }
-                        if (schema.hasOwnProperty("also")) {
+                        if (Object.hasOwn(schema, "also")) {
                             const otherAssertions = schema.also;
                             otherAssertions.forEach(function (asser) {
                                 results.push({
@@ -190,7 +191,7 @@ async function validateTD(tdData, assertions, manualAssertions, logFunc) {
                             Assertion: schema.description,
                         });
 
-                        if (schema.hasOwnProperty("also")) {
+                        if (Object.hasOwn(schema, "also")) {
                             const otherAssertions = schema.also;
                             otherAssertions.forEach(function (asser) {
                                 results.push({
@@ -208,7 +209,7 @@ async function validateTD(tdData, assertions, manualAssertions, logFunc) {
                         ID: schema.title,
                         Status: "pass",
                     });
-                    if (schema.hasOwnProperty("also")) {
+                    if (Object.hasOwn(schema, "also")) {
                         const otherAssertions = schema.also;
                         otherAssertions.forEach(function (asser) {
                             results.push({
@@ -232,7 +233,7 @@ async function validateTD(tdData, assertions, manualAssertions, logFunc) {
                             Comment: validPayload.ajvObject.errorsText(),
                             Assertion: schema.description,
                         });
-                        if (schema.hasOwnProperty("also")) {
+                        if (Object.hasOwn(schema, "also")) {
                             const otherAssertions = schema.also;
                             otherAssertions.forEach(function (asser) {
                                 results.push({
@@ -251,7 +252,7 @@ async function validateTD(tdData, assertions, manualAssertions, logFunc) {
                             Comment: validPayload.ajvObject.errorsText(),
                             Assertion: schema.description,
                         });
-                        if (schema.hasOwnProperty("also")) {
+                        if (Object.hasOwn(schema, "also")) {
                             const otherAssertions = schema.also;
                             otherAssertions.forEach(function (asser) {
                                 results.push({
@@ -271,7 +272,7 @@ async function validateTD(tdData, assertions, manualAssertions, logFunc) {
         results = createParents(results);
 
         // sort according to the ID in each item
-        orderedResults = results.sort(function (a, b) {
+        const orderedResults = results.sort(function (a, b) {
             const idA = a.ID;
             const idB = b.ID;
             if (idA < idB) {
@@ -358,9 +359,9 @@ function checkVocabulary(tdJson) {
  */
 function checkContentTypeDifference(td) {
     // checking inside each interaction
-    if (td.hasOwnProperty("properties")) {
+    if (Object.hasOwn(td,"properties")) {
         // checking security in property level
-        tdProperties = Object.keys(td.properties);
+        const tdProperties = Object.keys(td.properties);
         for (let i = 0; i < tdProperties.length; i++) {
             const curPropertyName = tdProperties[i];
             const curProperty = td.properties[curPropertyName];
@@ -368,7 +369,7 @@ function checkContentTypeDifference(td) {
             for (let j = 0; j < curFormsArray.length; j++) {
                 // checking if response exists
                 const curForm = curFormsArray[j];
-                if (curForm.hasOwnProperty("response")) {
+                if (Object.hasOwn(curForm,"response")) {
                     if (curForm.contentType !== curForm.response.contentType) {
                         return {
                             ID: "td-expectedResponse-contentType",
@@ -379,9 +380,9 @@ function checkContentTypeDifference(td) {
             }
         }
     }
-    if (td.hasOwnProperty("actions")) {
+    if (Object.hasOwn(td,"actions")) {
         // checking security in action level
-        tdActions = Object.keys(td.actions);
+        const tdActions = Object.keys(td.actions);
         for (let i = 0; i < tdActions.length; i++) {
             const curActionName = tdActions[i];
             const curAction = td.actions[curActionName];
@@ -389,7 +390,7 @@ function checkContentTypeDifference(td) {
             for (let j = 0; j < curFormsArray.length; j++) {
                 // checking if response exists
                 const curForm = curFormsArray[j];
-                if (curForm.hasOwnProperty("response")) {
+                if (Object.hasOwn(curForm,"response")) {
                     if (curForm.contentType !== curForm.response.contentType) {
                         return {
                             ID: "td-expectedResponse-contentType",
@@ -400,9 +401,9 @@ function checkContentTypeDifference(td) {
             }
         }
     }
-    if (td.hasOwnProperty("events")) {
+    if (Object.hasOwn(td,"events")) {
         // checking security in event level
-        tdEvents = Object.keys(td.events);
+        const tdEvents = Object.keys(td.events);
         for (let i = 0; i < tdEvents.length; i++) {
             const curEventsName = tdEvents[i];
             const curEvent = td.events[curEventsName];
@@ -410,7 +411,7 @@ function checkContentTypeDifference(td) {
             for (let j = 0; j < curFormsArray.length; j++) {
                 // checking if response exists
                 const curForm = curFormsArray[j];
-                if (curForm.hasOwnProperty("response")) {
+                if (Object.hasOwn(curForm,"response")) {
                     if (curForm.contentType !== curForm.response.contentType) {
                         return {
                             ID: "td-expectedResponse-contentType",
@@ -422,12 +423,12 @@ function checkContentTypeDifference(td) {
         }
     }
 
-    if (td.hasOwnProperty("forms")) {
+    if (Object.hasOwn(td,"forms")) {
         const curFormsArray = td.forms;
         for (let j = 0; j < curFormsArray.length; j++) {
             // checking if response exists
             const curForm = curFormsArray[j];
-            if (curForm.hasOwnProperty("response")) {
+            if (Object.hasOwn(curForm,"response")) {
                 if (curForm.contentType !== curForm.response.contentType) {
                     return {
                         ID: "td-expectedResponse-contentType",
@@ -484,19 +485,19 @@ function checkInstanceNameCollision(td) {
         // only valid when a tm is used for a TD
         const affordanceNames = [];
         // checking inside each interaction
-        if (td.hasOwnProperty("properties")) {
+        if (Object.hasOwn(td,"properties")) {
             // checking security in property level
-            tdProperties = Object.keys(td.properties);
+            const tdProperties = Object.keys(td.properties);
             affordanceNames.push(...tdProperties); // spread syntax to concat
         }
-        if (td.hasOwnProperty("actions")) {
+        if (Object.hasOwn(td,"actions")) {
             // checking security in action level
-            tdActions = Object.keys(td.actions);
+            const tdActions = Object.keys(td.actions);
             affordanceNames.push(...tdActions);
         }
-        if (td.hasOwnProperty("events")) {
+        if (Object.hasOwn(td,"events")) {
             // checking security in event level
-            tdEvents = Object.keys(td.events);
+            const tdEvents = Object.keys(td.events);
             affordanceNames.push(...tdEvents);
         }
 

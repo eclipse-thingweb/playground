@@ -67,7 +67,8 @@ function tdValidator(
     { checkDefaults = true, checkJsonLd = true, checkTmConformance = true },
     suite
 ) {
-    return new Promise(async (res, rej) => {
+    return new Promise((res, rej) => {
+        (async () => {
         // check input
         if (typeof tdString !== "string") {
             rej("Thing Description input should be a String");
@@ -273,7 +274,7 @@ function tdValidator(
                     documentLoader: customLoader,
                 })
                 .then(
-                    (nquads) => {
+                    () => {
                         report.jsonld = "passed";
                         const end = Date.now();
                         suite
@@ -307,13 +308,13 @@ function tdValidator(
         /** checking whether a data schema has enum and const at the same and displaying a warning in case there are */
         function checkEnumConst(td) {
             details.enumConst = "passed";
-            if (td.hasOwnProperty("properties")) {
+            if (Object.hasOwn(td, "properties")) {
                 // checking properties
-                tdProperties = Object.keys(td.properties);
+                const tdProperties = Object.keys(td.properties);
                 for (let i = 0; i < tdProperties.length; i++) {
                     const curPropertyName = tdProperties[i];
                     const curProperty = td.properties[curPropertyName];
-                    if (curProperty.hasOwnProperty("enum") && curProperty.hasOwnProperty("const")) {
+                    if (Object.hasOwn(curProperty, "enum") && Object.hasOwn(curProperty, "const")) {
                         details.enumConst = "warning";
                         logFunc(
                             "! Warning: In property " +
@@ -325,14 +326,14 @@ function tdValidator(
                 }
             }
             // checking actions
-            if (td.hasOwnProperty("actions")) {
-                tdActions = Object.keys(td.actions);
+            if (Object.hasOwn(td, "actions")) {
+                const tdActions = Object.keys(td.actions);
                 for (let i = 0; i < tdActions.length; i++) {
                     const curActionName = tdActions[i];
                     const curAction = td.actions[curActionName];
-                    if (curAction.hasOwnProperty("input")) {
+                    if (Object.hasOwn(curAction, "input")) {
                         const curInput = curAction.input;
-                        if (curInput.hasOwnProperty("enum") && curInput.hasOwnProperty("const")) {
+                        if (Object.hasOwn(curInput, "enum") && Object.hasOwn(curInput, "const")) {
                             details.enumConst = "warning";
                             logFunc(
                                 "! Warning: In the input of action " +
@@ -342,9 +343,9 @@ function tdValidator(
                             );
                         }
                     }
-                    if (curAction.hasOwnProperty("output")) {
+                    if (Object.hasOwn(curAction, "output")) {
                         const curOutput = curAction.output;
-                        if (curOutput.hasOwnProperty("enum") && curOutput.hasOwnProperty("const")) {
+                        if (Object.hasOwn(curOutput, "enum") && Object.hasOwn(curOutput, "const")) {
                             details.enumConst = "warning";
                             logFunc(
                                 "! Warning: In the output of action " +
@@ -357,12 +358,12 @@ function tdValidator(
                 }
             }
             // checking events
-            if (td.hasOwnProperty("events")) {
-                tdEvents = Object.keys(td.events);
+            if (Object.hasOwn(td, "events")) {
+                const tdEvents = Object.keys(td.events);
                 for (let i = 0; i < tdEvents.length; i++) {
                     const curEventName = tdEvents[i];
                     const curEvent = td.events[curEventName];
-                    if (curEvent.hasOwnProperty("enum") && curEvent.hasOwnProperty("const")) {
+                    if (Object.hasOwn(curEvent, "enum") && Object.hasOwn(curEvent, "const")) {
                         details.enumConst = "warning";
                         logFunc(
                             "! Warning: In event " +
@@ -383,15 +384,15 @@ function tdValidator(
         function checkPropItems(td) {
             details.propItems = "passed";
 
-            if (td.hasOwnProperty("properties")) {
+            if (Object.hasOwn(td, "properties")) {
                 // checking properties
-                tdProperties = Object.keys(td.properties);
+                const tdProperties = Object.keys(td.properties);
                 for (let i = 0; i < tdProperties.length; i++) {
                     const curPropertyName = tdProperties[i];
                     const curProperty = td.properties[curPropertyName];
 
-                    if (curProperty.hasOwnProperty("type")) {
-                        if (curProperty.type === "object" && !curProperty.hasOwnProperty("properties")) {
+                    if (Object.hasOwn(curProperty, "type")) {
+                        if (curProperty.type === "object" && !Object.hasOwn(curProperty, "properties")) {
                             details.propItems = "warning";
                             logFunc(
                                 "! Warning: In property " +
@@ -399,7 +400,7 @@ function tdValidator(
                                     ", the type is object but its properties are not specified"
                             );
                         }
-                        if (curProperty.type === "array" && !curProperty.hasOwnProperty("items")) {
+                        if (curProperty.type === "array" && !Object.hasOwn(curProperty, "items")) {
                             details.propItems = "warning";
                             logFunc(
                                 "! Warning: In property " +
@@ -411,16 +412,16 @@ function tdValidator(
                 }
             }
             // checking actions
-            if (td.hasOwnProperty("actions")) {
-                tdActions = Object.keys(td.actions);
+            if (Object.hasOwn(td, "actions")) {
+                const tdActions = Object.keys(td.actions);
                 for (let i = 0; i < tdActions.length; i++) {
                     const curActionName = tdActions[i];
                     const curAction = td.actions[curActionName];
 
-                    if (curAction.hasOwnProperty("input")) {
+                    if (Object.hasOwn(curAction, "input")) {
                         const curInput = curAction.input;
-                        if (curInput.hasOwnProperty("type")) {
-                            if (curInput.type === "object" && !curInput.hasOwnProperty("properties")) {
+                        if (Object.hasOwn(curInput, "type")) {
+                            if (curInput.type === "object" && !Object.hasOwn(curInput, "properties")) {
                                 details.propItems = "warning";
                                 logFunc(
                                     "! Warning: In the input of action " +
@@ -428,7 +429,7 @@ function tdValidator(
                                         ", the type is object but its properties are not specified"
                                 );
                             }
-                            if (curInput.type === "array" && !curInput.hasOwnProperty("items")) {
+                            if (curInput.type === "array" && !Object.hasOwn(curInput, "items")) {
                                 details.propItems = "warning";
                                 logFunc(
                                     "! Warning: In the output of action " +
@@ -438,10 +439,10 @@ function tdValidator(
                             }
                         }
                     }
-                    if (curAction.hasOwnProperty("output")) {
+                    if (Object.hasOwn(curAction, "output")) {
                         const curOutput = curAction.output;
-                        if (curOutput.hasOwnProperty("type")) {
-                            if (curOutput.type === "object" && !curOutput.hasOwnProperty("properties")) {
+                        if (Object.hasOwn(curOutput, "type")) {
+                            if (curOutput.type === "object" && !Object.hasOwn(curOutput, "properties")) {
                                 details.propItems = "warning";
                                 logFunc(
                                     "! Warning: In the output of action " +
@@ -449,7 +450,7 @@ function tdValidator(
                                         ", the type is object but its properties are not specified"
                                 );
                             }
-                            if (curOutput.type === "array" && !curOutput.hasOwnProperty("items")) {
+                            if (curOutput.type === "array" && !Object.hasOwn(curOutput, "items")) {
                                 details.propItems = "warning";
                                 logFunc(
                                     "! Warning: In the output of action " +
@@ -462,14 +463,14 @@ function tdValidator(
                 }
             }
             // checking events
-            if (td.hasOwnProperty("events")) {
-                tdEvents = Object.keys(td.events);
+            if (Object.hasOwn(td, "events")) {
+                const tdEvents = Object.keys(td.events);
                 for (let i = 0; i < tdEvents.length; i++) {
                     const curEventName = tdEvents[i];
                     const curEvent = td.events[curEventName];
 
-                    if (curEvent.hasOwnProperty("type")) {
-                        if (curEvent.type === "object" && !curEvent.hasOwnProperty("properties")) {
+                    if (Object.hasOwn(curEvent, "type")) {
+                        if (curEvent.type === "object" && !Object.hasOwn(curEvent, "properties")) {
                             details.propItems = "warning";
                             logFunc(
                                 "! Warning: In event " +
@@ -477,7 +478,7 @@ function tdValidator(
                                     ", the type is object but its properties are not specified"
                             );
                         }
-                        if (curEvent.type === "array" && !curEvent.hasOwnProperty("items")) {
+                        if (curEvent.type === "array" && !Object.hasOwn(curEvent, "items")) {
                             details.propItems = "warning";
                             logFunc(
                                 "! Warning: In event " +
@@ -498,17 +499,17 @@ function tdValidator(
         function checkReadWriteOnly(td) {
             details.readWriteOnly = "passed";
 
-            if (td.hasOwnProperty("properties")) {
+            if (Object.hasOwn(td, "properties")) {
                 // checking properties
-                tdProperties = Object.keys(td.properties);
+                const tdProperties = Object.keys(td.properties);
                 for (let i = 0; i < tdProperties.length; i++) {
                     const curPropertyName = tdProperties[i];
                     const curProperty = td.properties[curPropertyName];
 
                     // if readOnly is set
-                    if (curProperty.hasOwnProperty("readOnly") && curProperty.readOnly === true) {
+                    if (Object.hasOwn(curProperty, "readOnly") && curProperty.readOnly === true) {
                         // check if both readOnly and writeOnly are true
-                        if (curProperty.hasOwnProperty("writeOnly") && curProperty.writeOnly === true) {
+                        if (Object.hasOwn(curProperty, "writeOnly") && curProperty.writeOnly === true) {
                             details.readWriteOnly = "warning";
                             logFunc(
                                 "! Warning: In property " +
@@ -518,11 +519,11 @@ function tdValidator(
                         }
 
                         // check forms if op writeProperty is set
-                        if (curProperty.hasOwnProperty("forms")) {
+                        if (Object.hasOwn(curProperty, "forms")) {
                             for (const formElIndex in curProperty.forms) {
-                                if (curProperty.forms.hasOwnProperty(formElIndex)) {
+                                if (Object.hasOwn(curProperty.forms, formElIndex)) {
                                     const formEl = curProperty.forms[formElIndex];
-                                    if (formEl.hasOwnProperty("op")) {
+                                    if (Object.hasOwn(formEl, "op")) {
                                         if (
                                             (typeof formEl.op === "string" && formEl.op === "writeproperty") ||
                                             (typeof formEl.op === "object" &&
@@ -553,13 +554,13 @@ function tdValidator(
                     }
 
                     // if writeOnly is set
-                    if (curProperty.hasOwnProperty("writeOnly") && curProperty.writeOnly === true) {
+                    if (Object.hasOwn(curProperty, "writeOnly") && curProperty.writeOnly === true) {
                         // check forms if op readProperty is set
-                        if (curProperty.hasOwnProperty("forms")) {
+                        if (Object.hasOwn(curProperty, "forms")) {
                             for (const formElIndex in curProperty.forms) {
-                                if (curProperty.forms.hasOwnProperty(formElIndex)) {
+                                if (Object.hasOwn(curProperty.forms, formElIndex)) {
                                     const formEl = curProperty.forms[formElIndex];
-                                    if (formEl.hasOwnProperty("op")) {
+                                    if (Object.hasOwn(formEl, "op")) {
                                         if (
                                             (typeof formEl.op === "string" && formEl.op === "readproperty") ||
                                             (typeof formEl.op === "object" &&
@@ -602,7 +603,7 @@ function tdValidator(
                         }
 
                         // check if observable is also set
-                        if (curProperty.hasOwnProperty("observable") && curProperty.observable === true) {
+                        if (Object.hasOwn(curProperty, "observable") && curProperty.observable === true) {
                             details.readWriteOnly = "warning";
                             logFunc(
                                 "! Warning: In property " +
@@ -639,7 +640,7 @@ function tdValidator(
                 // finally get the interaction name
                 const securitySchemeName = restString.slice(0, endQuote);
 
-                if (td.securityDefinitions.hasOwnProperty(securitySchemeName)) {
+                if (Object.hasOwn(td.securityDefinitions, securitySchemeName)) {
                     result = "failed";
                     logFunc("KO Error: The securityDefinitions contain a duplicate");
                 }
@@ -689,6 +690,7 @@ function tdValidator(
             });
             return output;
         }
+        })().catch(rej);
     });
 }
 
@@ -867,7 +869,7 @@ function tmValidator(tmString, logFunc, { checkDefaults = true, checkJsonLd = tr
                     documentLoader: customLoader,
                 })
                 .then(
-                    (nquads) => {
+                    () => {
                         report.jsonld = "passed";
                         const end = Date.now();
                         suite
@@ -901,13 +903,13 @@ function tmValidator(tmString, logFunc, { checkDefaults = true, checkJsonLd = tr
         /** checking whether a data schema has enum and const at the same and displaying a warning in case there are */
         function checkEnumConst(tm) {
             details.enumConst = "passed";
-            if (tm.hasOwnProperty("properties")) {
+            if (Object.hasOwn(tm, "properties")) {
                 // checking properties
-                tmProperties = Object.keys(tm.properties);
+                const tmProperties = Object.keys(tm.properties);
                 for (let i = 0; i < tmProperties.length; i++) {
                     const curPropertyName = tmProperties[i];
                     const curProperty = tm.properties[curPropertyName];
-                    if (curProperty.hasOwnProperty("enum") && curProperty.hasOwnProperty("const")) {
+                    if (Object.hasOwn(curProperty, "enum") && Object.hasOwn(curProperty, "const")) {
                         details.enumConst = "warning";
                         logFunc(
                             "! Warning: In property " +
@@ -919,14 +921,14 @@ function tmValidator(tmString, logFunc, { checkDefaults = true, checkJsonLd = tr
                 }
             }
             // checking actions
-            if (tm.hasOwnProperty("actions")) {
-                tmActions = Object.keys(tm.actions);
+            if (Object.hasOwn(tm, "actions")) {
+                const tmActions = Object.keys(tm.actions);
                 for (let i = 0; i < tmActions.length; i++) {
                     const curActionName = tmActions[i];
                     const curAction = tm.actions[curActionName];
-                    if (curAction.hasOwnProperty("input")) {
+                    if (Object.hasOwn(curAction, "input")) {
                         const curInput = curAction.input;
-                        if (curInput.hasOwnProperty("enum") && curInput.hasOwnProperty("const")) {
+                        if (Object.hasOwn(curInput, "enum") && Object.hasOwn(curInput, "const")) {
                             details.enumConst = "warning";
                             logFunc(
                                 "! Warning: In the input of action " +
@@ -936,9 +938,9 @@ function tmValidator(tmString, logFunc, { checkDefaults = true, checkJsonLd = tr
                             );
                         }
                     }
-                    if (curAction.hasOwnProperty("output")) {
+                    if (Object.hasOwn(curAction, "output")) {
                         const curOutput = curAction.output;
-                        if (curOutput.hasOwnProperty("enum") && curOutput.hasOwnProperty("const")) {
+                        if (Object.hasOwn(curOutput, "enum") && Object.hasOwn(curOutput, "const")) {
                             details.enumConst = "warning";
                             logFunc(
                                 "! Warning: In the output of action " +
@@ -951,12 +953,12 @@ function tmValidator(tmString, logFunc, { checkDefaults = true, checkJsonLd = tr
                 }
             }
             // checking events
-            if (tm.hasOwnProperty("events")) {
-                tmEvents = Object.keys(tm.events);
+            if (Object.hasOwn(tm, "events")) {
+                const tmEvents = Object.keys(tm.events);
                 for (let i = 0; i < tmEvents.length; i++) {
                     const curEventName = tmEvents[i];
                     const curEvent = tm.events[curEventName];
-                    if (curEvent.hasOwnProperty("enum") && curEvent.hasOwnProperty("const")) {
+                    if (Object.hasOwn(curEvent, "enum") && Object.hasOwn(curEvent, "const")) {
                         details.enumConst = "warning";
                         logFunc(
                             "! Warning: In event " +
@@ -977,15 +979,15 @@ function tmValidator(tmString, logFunc, { checkDefaults = true, checkJsonLd = tr
         function checkPropItems(tm) {
             details.propItems = "passed";
 
-            if (tm.hasOwnProperty("properties")) {
+            if (Object.hasOwn(tm, "properties")) {
                 // checking properties
-                tmProperties = Object.keys(tm.properties);
+                const tmProperties = Object.keys(tm.properties);
                 for (let i = 0; i < tmProperties.length; i++) {
                     const curPropertyName = tmProperties[i];
                     const curProperty = tm.properties[curPropertyName];
 
-                    if (curProperty.hasOwnProperty("type")) {
-                        if (curProperty.type === "object" && !curProperty.hasOwnProperty("properties")) {
+                    if (Object.hasOwn(curProperty, "type")) {
+                        if (curProperty.type === "object" && !Object.hasOwn(curProperty, "properties")) {
                             details.propItems = "warning";
                             logFunc(
                                 "! Warning: In property " +
@@ -993,7 +995,7 @@ function tmValidator(tmString, logFunc, { checkDefaults = true, checkJsonLd = tr
                                     ", the type is object but its properties are not specified"
                             );
                         }
-                        if (curProperty.type === "array" && !curProperty.hasOwnProperty("items")) {
+                        if (curProperty.type === "array" && !Object.hasOwn(curProperty, "items")) {
                             details.propItems = "warning";
                             logFunc(
                                 "! Warning: In property " +
@@ -1005,16 +1007,16 @@ function tmValidator(tmString, logFunc, { checkDefaults = true, checkJsonLd = tr
                 }
             }
             // checking actions
-            if (tm.hasOwnProperty("actions")) {
-                tmActions = Object.keys(tm.actions);
+            if (Object.hasOwn(tm, "actions")) {
+                const tmActions = Object.keys(tm.actions);
                 for (let i = 0; i < tmActions.length; i++) {
                     const curActionName = tmActions[i];
                     const curAction = tm.actions[curActionName];
 
-                    if (curAction.hasOwnProperty("input")) {
+                    if (Object.hasOwn(curAction, "input")) {
                         const curInput = curAction.input;
-                        if (curInput.hasOwnProperty("type")) {
-                            if (curInput.type === "object" && !curInput.hasOwnProperty("properties")) {
+                        if (Object.hasOwn(curInput, "type")) {
+                            if (curInput.type === "object" && !Object.hasOwn(curInput, "properties")) {
                                 details.propItems = "warning";
                                 logFunc(
                                     "! Warning: In the input of action " +
@@ -1022,7 +1024,7 @@ function tmValidator(tmString, logFunc, { checkDefaults = true, checkJsonLd = tr
                                         ", the type is object but its properties are not specified"
                                 );
                             }
-                            if (curInput.type === "array" && !curInput.hasOwnProperty("items")) {
+                            if (curInput.type === "array" && !Object.hasOwn(curInput, "items")) {
                                 details.propItems = "warning";
                                 logFunc(
                                     "! Warning: In the output of action " +
@@ -1032,10 +1034,10 @@ function tmValidator(tmString, logFunc, { checkDefaults = true, checkJsonLd = tr
                             }
                         }
                     }
-                    if (curAction.hasOwnProperty("output")) {
+                    if (Object.hasOwn(curAction, "output")) {
                         const curOutput = curAction.output;
-                        if (curOutput.hasOwnProperty("type")) {
-                            if (curOutput.type === "object" && !curOutput.hasOwnProperty("properties")) {
+                        if (Object.hasOwn(curOutput, "type")) {
+                            if (curOutput.type === "object" && !Object.hasOwn(curOutput, "properties")) {
                                 details.propItems = "warning";
                                 logFunc(
                                     "! Warning: In the output of action " +
@@ -1043,7 +1045,7 @@ function tmValidator(tmString, logFunc, { checkDefaults = true, checkJsonLd = tr
                                         ", the type is object but its properties are not specified"
                                 );
                             }
-                            if (curOutput.type === "array" && !curOutput.hasOwnProperty("items")) {
+                            if (curOutput.type === "array" && !Object.hasOwn(curOutput, "items")) {
                                 details.propItems = "warning";
                                 logFunc(
                                     "! Warning: In the output of action " +
@@ -1056,14 +1058,14 @@ function tmValidator(tmString, logFunc, { checkDefaults = true, checkJsonLd = tr
                 }
             }
             // checking events
-            if (tm.hasOwnProperty("events")) {
-                tmEvents = Object.keys(tm.events);
+            if (Object.hasOwn(tm, "events")) {
+                const tmEvents = Object.keys(tm.events);
                 for (let i = 0; i < tmEvents.length; i++) {
                     const curEventName = tmEvents[i];
                     const curEvent = tm.events[curEventName];
 
-                    if (curEvent.hasOwnProperty("type")) {
-                        if (curEvent.type === "object" && !curEvent.hasOwnProperty("properties")) {
+                    if (Object.hasOwn(curEvent, "type")) {
+                        if (curEvent.type === "object" && !Object.hasOwn(curEvent, "properties")) {
                             details.propItems = "warning";
                             logFunc(
                                 "! Warning: In event " +
@@ -1071,7 +1073,7 @@ function tmValidator(tmString, logFunc, { checkDefaults = true, checkJsonLd = tr
                                     ", the type is object but its properties are not specified"
                             );
                         }
-                        if (curEvent.type === "array" && !curEvent.hasOwnProperty("items")) {
+                        if (curEvent.type === "array" && !Object.hasOwn(curEvent, "items")) {
                             details.propItems = "warning";
                             logFunc(
                                 "! Warning: In event " +
@@ -1092,17 +1094,17 @@ function tmValidator(tmString, logFunc, { checkDefaults = true, checkJsonLd = tr
         function checkReadWriteOnly(tm) {
             details.readWriteOnly = "passed";
 
-            if (tm.hasOwnProperty("properties")) {
+            if (Object.hasOwn(tm, "properties")) {
                 // checking properties
-                tmProperties = Object.keys(tm.properties);
+                const tmProperties = Object.keys(tm.properties);
                 for (let i = 0; i < tmProperties.length; i++) {
                     const curPropertyName = tmProperties[i];
                     const curProperty = tm.properties[curPropertyName];
 
                     // if readOnly is set
-                    if (curProperty.hasOwnProperty("readOnly") && curProperty.readOnly === true) {
+                    if (Object.hasOwn(curProperty, "readOnly") && curProperty.readOnly === true) {
                         // check if both readOnly and writeOnly are true
-                        if (curProperty.hasOwnProperty("writeOnly") && curProperty.writeOnly === true) {
+                        if (Object.hasOwn(curProperty, "writeOnly") && curProperty.writeOnly === true) {
                             details.readWriteOnly = "warning";
                             logFunc(
                                 "! Warning: In property " +
@@ -1112,11 +1114,11 @@ function tmValidator(tmString, logFunc, { checkDefaults = true, checkJsonLd = tr
                         }
 
                         // check forms if op writeProperty is set
-                        if (curProperty.hasOwnProperty("forms")) {
+                        if (Object.hasOwn(curProperty, "forms")) {
                             for (const formElIndex in curProperty.forms) {
-                                if (curProperty.forms.hasOwnProperty(formElIndex)) {
+                                if (Object.hasOwn(curProperty.forms, formElIndex)) {
                                     const formEl = curProperty.forms[formElIndex];
-                                    if (formEl.hasOwnProperty("op")) {
+                                    if (Object.hasOwn(formEl, "op")) {
                                         if (
                                             (typeof formEl.op === "string" && formEl.op === "writeproperty") ||
                                             (typeof formEl.op === "object" &&
@@ -1147,13 +1149,13 @@ function tmValidator(tmString, logFunc, { checkDefaults = true, checkJsonLd = tr
                     }
 
                     // if writeOnly is set
-                    if (curProperty.hasOwnProperty("writeOnly") && curProperty.writeOnly === true) {
+                    if (Object.hasOwn(curProperty, "writeOnly") && curProperty.writeOnly === true) {
                         // check forms if op readProperty is set
-                        if (curProperty.hasOwnProperty("forms")) {
+                        if (Object.hasOwn(curProperty, "forms")) {
                             for (const formElIndex in curProperty.forms) {
-                                if (curProperty.forms.hasOwnProperty(formElIndex)) {
+                                if (Object.hasOwn(curProperty.forms, formElIndex)) {
                                     const formEl = curProperty.forms[formElIndex];
-                                    if (formEl.hasOwnProperty("op")) {
+                                    if (Object.hasOwn(formEl, "op")) {
                                         if (
                                             (typeof formEl.op === "string" && formEl.op === "readproperty") ||
                                             (typeof formEl.op === "object" &&
@@ -1196,7 +1198,7 @@ function tmValidator(tmString, logFunc, { checkDefaults = true, checkJsonLd = tr
                         }
 
                         // check if observable is also set
-                        if (curProperty.hasOwnProperty("observable") && curProperty.observable === true) {
+                        if (Object.hasOwn(curProperty, "observable") && curProperty.observable === true) {
                             details.readWriteOnly = "warning";
                             logFunc(
                                 "! Warning: In property " +
@@ -1233,7 +1235,7 @@ function tmValidator(tmString, logFunc, { checkDefaults = true, checkJsonLd = tr
                 // finally get the interaction name
                 const securitySchemeName = restString.slice(0, endQuote);
 
-                if (td.securityDefinitions.hasOwnProperty(securitySchemeName)) {
+                if (Object.hasOwn(tm.securityDefinitions, securitySchemeName)) {
                     result = "failed";
                     logFunc("KO Error: The securityDefinitions contain a duplicate");
                 }

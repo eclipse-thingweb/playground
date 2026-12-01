@@ -19,7 +19,7 @@ const fs = require("fs");
 const path = require("path");
 
 // Reads file in as Buffer
-simpleTD = fs.readFileSync(
+const simpleTD = fs.readFileSync(
     path.join(
         __dirname,
         "../",
@@ -46,7 +46,7 @@ function fileLoad(loc) {
 }
 
 tdAsserter([simpleTD], fileLoad, console.log).then(
-    (result) => {
+    () => {
         console.log("OKAY");
     },
     (err) => {
