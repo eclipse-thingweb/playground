@@ -46,6 +46,7 @@ const affordanceTypeSelect = document.querySelector("#code-gen-affordance-type")
 const affordanceKeySelect = document.querySelector("#code-gen-affordance-key");
 const operationSelect = document.querySelector("#code-gen-operation");
 const generateBtn = document.querySelector("#code-gen-generate");
+const codeGenPromptHint = document.querySelector("#code-gen-prompt-hint");
 const codeGenDownload = document.querySelector("#code-gen-download");
 const codeGenCopy = document.querySelector("#code-gen-copy");
 
@@ -60,6 +61,8 @@ async function initCodeGenEditor() {
         automaticLayout: true,
         readOnly: true,
         formatOnPaste: true,
+        // Lets the read-only popup escape the console's overflow clipping
+        fixedOverflowWidgets: true,
     });
 
     document.onload = setFontSize(window.codeGenEditor);
@@ -231,6 +234,7 @@ codeGenCopy.addEventListener("click", () => {
 
 generateBtn.addEventListener("click", () => {
     codeGenDownload.disabled = true;
+    codeGenPromptHint.hidden = true;
     const td = currentTD;
     if (!td) {
         window.codeGenEditor.getModel().setValue("// Error: No valid TD found in the editor");
@@ -278,6 +282,7 @@ generateBtn.addEventListener("click", () => {
             const model = window.codeGenEditor.getModel();
             editor.setModelLanguage(model, "plaintext");
             model.setValue(result.prompt);
+            codeGenPromptHint.hidden = false;
         }
     } catch (err) {
         window.codeGenEditor.getModel().setValue(`// Error: ${err.message}`);

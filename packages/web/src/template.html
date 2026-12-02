@@ -1617,7 +1617,13 @@
                         </div>
 
                         <div class="console-view code-gen-view hidden" id="code-gen-view">
-                            <div class="code-gen-editor-container" id="code-gen-editor-container"></div>
+                            <div class="code-gen-output">
+                                <p id="code-gen-prompt-hint" class="code-gen-prompt-hint" hidden>
+                                    The selected combination isn't supported for direct code generation yet. Copy the
+                                    generated prompt and paste it into an LLM of your choice.
+                                </p>
+                                <div class="code-gen-editor-container" id="code-gen-editor-container"></div>
+                            </div>
                             <div class="code-gen-inputs">
                                 <div class="input-field">
                                     <label for="code-gen-language">Language</label>
