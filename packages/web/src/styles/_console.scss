@@ -334,7 +334,7 @@
             .defaults-container,
             .visualize-container,
             .jsonld-container,
-            .code-gen-editor-container {
+            .code-gen-output {
                 height: 100%;
                 width: calc(100% - 30rem);
             }
@@ -467,6 +467,28 @@
         }
 
         .code-gen-view {
+            .code-gen-output {
+                display: flex;
+                flex-direction: column;
+                gap: 2rem;
+                min-width: 0;
+            }
+
+            .code-gen-prompt-hint {
+                font: var(--fs-p) / var(--lh-p) var(--ff-primary);
+                color: var(--clr-neutral-900);
+                background-color: var(--clr-neutral-100);
+                border-inline-start: 3px solid var(--clr-primary-500);
+                border-radius: 4px;
+                margin: -1rem 1rem;
+                padding: 1rem 1.25rem;
+            }
+
+            .code-gen-editor-container {
+                flex: 1;
+                min-height: 0;
+            }
+
             .code-gen-inputs {
                 label {
                     width: 100%;
