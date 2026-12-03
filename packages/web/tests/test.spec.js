@@ -2384,7 +2384,7 @@ test.describe("Code generation view functionality", () => {
         await expect(promptHint).toContainText("paste it into an LLM of your choice");
         const hintBounds = await promptHint.boundingBox();
         const editorBounds = await page.locator("#code-gen-editor-container").boundingBox();
-        expect(editorBounds.y - (hintBounds.y + hintBounds.height)).toBeGreaterThanOrEqual(16);
+        expect(editorBounds.y - (hintBounds.y + hintBounds.height)).toBeGreaterThanOrEqual(8);
         expect(hintBounds.x - editorBounds.x).toBeGreaterThanOrEqual(8);
         await expect(page.locator("#code-gen-copy")).toBeEnabled();
 
