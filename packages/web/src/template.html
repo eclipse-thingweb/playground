@@ -21,6 +21,26 @@
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
         <title>TD Playground</title>
 
+        <style>
+            .loader-container {
+                position: fixed;
+                inset: 0;
+                display: grid;
+                place-items: center;
+                background-color: var(--clr-neutral-50, #fff);
+                z-index: 100;
+            }
+
+            .loader {
+                width: min(20rem, 90vw);
+            }
+
+            .loader svg {
+                display: block;
+                width: 100%;
+            }
+        </style>
+
         <!--Font awesome-->
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -76,7 +96,7 @@
         <!--Page Loader-->
         <div class="loader-container">
             <div class="loader">
-                <svg xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none" viewBox="0 0 109 66" fill="none">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 109 66" fill="none">
                     <circle cx="17.5" cy="43.5" r="17" fill="white" stroke="black" />
                     <path d="M9 41C15.8065 48.9022 20.21 52.1341 29 56" stroke="black" />
                     <path d="M9 38.5C16.0794 34.1524 20.8959 33.0538 31 33.5" stroke="black" />
