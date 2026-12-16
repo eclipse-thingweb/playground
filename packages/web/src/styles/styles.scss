@@ -395,24 +395,11 @@ main {
 
 /**Loader**/
 .loader-container {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background-color: var(--clr-neutral-50);
-    display: grid;
-    place-items: center;
     opacity: 1;
     transition: opacity 500ms ease-in-out;
-    z-index: 100;
 
     .loader {
-        width: 20rem;
         animation: fade 1.5s infinite ease-in-out, pulsate 1.5s infinite ease-in-out;
-        svg {
-            width: 100%;
-        }
     }
 
     &.hidden {

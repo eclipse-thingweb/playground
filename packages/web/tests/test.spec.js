@@ -13,6 +13,7 @@
  * SPDX-License-Identifier: EPL-2.0 OR W3C-20150513
  ********************************************************************************/
 const { test, expect } = require("@playwright/test");
+const { decompress } = require("../../core");
 
 //Open the playground app before any test is ran
 test.beforeEach(async ({ page }) => {
@@ -668,8 +669,22 @@ test.describe("Save menu functionality", () => {
 
         await expect(newPlaygroundPage).toHaveTitle("TD Playground");
 
-        const newPlaygroundTab = newPlaygroundPage.locator("#tab").nth(0);
-        await expect(newPlaygroundTab).toHaveAttribute("data-tab-id", "1");
+        const dialog = newPlaygroundPage.locator(".post-message-dialog");
+        const tabs = newPlaygroundPage.locator("#tab");
+        await expect(dialog).toBeVisible();
+        await expect(dialog).toContainText("MyLampThing");
+        await expect(tabs).toHaveText(["TDThing TemplateCloseCancel"]);
+        await dialog.getByRole("button", { name: "Cancel" }).click();
+        await expect(dialog).toBeHidden();
+        await expect(tabs).toHaveText(["TDThing TemplateCloseCancel"]);
+
+        await newPlaygroundPage.goto("about:blank");
+        await newPlaygroundPage.goto(await shareUrlInput.inputValue());
+        await dialog.getByRole("button", { name: "Load" }).click();
+        await expect(dialog).toBeHidden();
+        await expect(tabs).toHaveCount(2);
+        const newPlaygroundTab = tabs.nth(1);
+        await expect(newPlaygroundTab).toHaveAttribute("data-tab-id", "2");
         await expect(newPlaygroundTab).toHaveText("TDMyLampThingCloseCancel");
         await expect(newPlaygroundTab).toHaveClass("active");
     });
@@ -685,14 +700,19 @@ test.describe("Save menu functionality", () => {
 
         const openEditdorBtn = page.locator("#open-editdor-btn");
 
+        const destination = "https://eclipse-editdor.github.io/editdor/";
+        await page
+            .context()
+            .route(`${destination}**`, (route) => route.fulfill({ contentType: "text/html", body: "" }));
         const editdorPromise = page.waitForEvent("popup");
         await openEditdorBtn.click();
         const editdorPage = await editdorPromise;
 
-        await expect(editdorPage).toHaveTitle("ediTDor");
-
-        const linkedTd = editdorPage.locator("#linkedTd > option");
-        await expect(linkedTd).toHaveText("Thing Template");
+        const url = new URL(editdorPage.url());
+        expect(url.origin + url.pathname).toBe(destination);
+        const payload = decompress(url.searchParams.get("td"));
+        expect(payload).toMatch(/^tdjson/);
+        expect(JSON.parse(payload.slice(6)).title).toBe("Thing Template");
     });
 
     test("Download functionality", async ({ page }) => {

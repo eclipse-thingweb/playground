@@ -23,7 +23,7 @@
  */
 
 import { editor, languages, MarkerSeverity } from "monaco-editor";
-import { checkDocumentType, getEditorValue, validate } from "./util";
+import { checkDocumentType, validate } from "./util";
 import { setFontSize, editorForm, fontSizeSlider } from "./settings-menu";
 import { autoValidateBtn, validationTab, validationView } from "./validation";
 import { jsonBtn, yamlBtn } from "./json-yaml";
@@ -242,43 +242,24 @@ function createTab(tabNumber, exampleName, thingType) {
  * and appends them to the DOM
  * @param {Number} ideNumber - the id which is assign to the editor in order to connect to the respective tab
  * @param {Object} exampleValue - the td or tm as a json object
+ * @param {String} editorLanguage - the editor format for the document
  */
-export function createIde(ideNumber, exampleValue) {
+export function createIde(ideNumber, exampleValue, editorLanguage = "json") {
     clearConsole();
-    const url = getEditorValue(window.location.hash.substring(1));
-    let defaultValue = {};
-    let editorLanguage = "json";
-
-    if (url === "") {
-        // If example value is empty utilize a preset of the most basic form of a td
-        // else utilize the td/tm from the exampleValue
-        if (exampleValue === undefined) {
-            defaultValue = {
-                "@context": "https://www.w3.org/2022/wot/td/v1.1",
-                id: "urn:uuid:0804d572-cce8-422a-bb7c-4412fcd56f06",
-                "@type": "Thing",
-                title: `Thing Template`,
-                description:
-                    "This is your customizable template. Edit it to fit your Thing Description or Thing Model needs!",
-                securityDefinitions: {
-                    basic_sc: { scheme: "basic", in: "header" },
-                },
-                security: "basic_sc",
-                properties: {},
-                actions: {},
-                events: {},
-            };
-        } else {
-            delete exampleValue["$title"];
-            delete exampleValue["$description"];
-            defaultValue = exampleValue;
-        }
-    } else {
-        editorLanguage = url.substring(2, 6);
-        defaultValue = JSON.parse(url.substring(6));
-        //remove the hash from the url to allow new editor to be created
-        history.replaceState(null, null, window.location.origin + window.location.pathname);
-    }
+    const defaultValue = exampleValue ?? {
+        "@context": "https://www.w3.org/2022/wot/td/v1.1",
+        id: "urn:uuid:0804d572-cce8-422a-bb7c-4412fcd56f06",
+        "@type": "Thing",
+        title: `Thing Template`,
+        description: "This is your customizable template. Edit it to fit your Thing Description or Thing Model needs!",
+        securityDefinitions: {
+            basic_sc: { scheme: "basic", in: "header" },
+        },
+        security: "basic_sc",
+        properties: {},
+        actions: {},
+        events: {},
+    };
 
     //Create the container for the new editor and add all necessary attributes for styling and identifiers
     const newIde = document.createElement("div");

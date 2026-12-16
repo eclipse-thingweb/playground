@@ -31,6 +31,7 @@
  */
 
 import { createIde, ideCount } from "./editor.js";
+import { getEditorValue } from "./util";
 
 const READY_MESSAGE_TYPE = "APPLICATION_READY";
 const LOAD_TD_MESSAGE_TYPE = "LOAD_TD";
@@ -93,6 +94,8 @@ function handleMessage(event) {
         return;
     }
 
+    if (pendingThingDescription) return;
+
     if (readyInterval) {
         clearInterval(readyInterval);
         readyInterval = null;
@@ -106,14 +109,15 @@ function handleMessage(event) {
         return;
     }
 
-    pendingThingDescription = thingDescription;
+    pendingThingDescription = { thingDescription };
     openDialog(typeof data.description === "string" ? data.description : "Imported TD");
 }
 
 //Confirm loading the received Thing Description into a new editor tab
 postMessageConfirmBtn.addEventListener("click", () => {
     if (pendingThingDescription !== null) {
-        createIde(++ideCount.ideNumber, pendingThingDescription);
+        const { thingDescription, language } = pendingThingDescription;
+        createIde(++ideCount.ideNumber, thingDescription, language);
     }
     closeDialog();
 });
@@ -132,5 +136,21 @@ document.addEventListener("click", (e) => {
 
 window.addEventListener("message", handleMessage);
 
-//Announce readiness to the opener as soon as the script is loaded
-notifyOpenerReady();
+const shared = getEditorValue(window.location.hash.substring(1));
+if (shared) {
+    history.replaceState(history.state, "", window.location.pathname + window.location.search);
+    try {
+        const thingDescription = JSON.parse(shared.substring(6));
+        const language = shared.substring(2, 6);
+        if (!thingDescription || typeof thingDescription !== "object" || !["json", "yaml"].includes(language)) {
+            throw new Error("Invalid shared document");
+        }
+        pendingThingDescription = { thingDescription, language };
+        openDialog(thingDescription.title || "Shared Thing Description");
+    } catch {
+        pendingThingDescription = null;
+        alert("Shared Thing Description could not be loaded: invalid link.");
+    }
+} else {
+    notifyOpenerReady();
+}

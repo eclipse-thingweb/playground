@@ -419,6 +419,8 @@ async function getAllExamples(categoryId, thingType) {
 async function getTemplateData(path) {
     const res = await fetch(path);
     const data = await res.json();
+    delete data["$title"];
+    delete data["$description"];
     createIde(++ideCount.ideNumber, data);
     examplesMenu.classList.add("closed");
 }
