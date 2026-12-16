@@ -13,6 +13,7 @@
  * SPDX-License-Identifier: EPL-2.0 OR W3C-20150513
  ********************************************************************************/
 const { test, expect } = require("@playwright/test");
+const { decompress } = require("../../core");
 
 //Open the playground app before any test is ran
 test.beforeEach(async ({ page }) => {
@@ -699,14 +700,19 @@ test.describe("Save menu functionality", () => {
 
         const openEditdorBtn = page.locator("#open-editdor-btn");
 
+        const destination = "https://eclipse-editdor.github.io/editdor/";
+        await page
+            .context()
+            .route(`${destination}**`, (route) => route.fulfill({ contentType: "text/html", body: "" }));
         const editdorPromise = page.waitForEvent("popup");
         await openEditdorBtn.click();
         const editdorPage = await editdorPromise;
 
-        await expect(editdorPage).toHaveTitle("ediTDor");
-
-        const linkedTd = editdorPage.locator("#linkedTd > option");
-        await expect(linkedTd).toHaveText("Thing Template");
+        const url = new URL(editdorPage.url());
+        expect(url.origin + url.pathname).toBe(destination);
+        const payload = decompress(url.searchParams.get("td"));
+        expect(payload).toMatch(/^tdjson/);
+        expect(JSON.parse(payload.slice(6)).title).toBe("Thing Template");
     });
 
     test("Download functionality", async ({ page }) => {

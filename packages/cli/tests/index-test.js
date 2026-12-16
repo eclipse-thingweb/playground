@@ -105,14 +105,17 @@ processStack.add(
         sOut.search("Validity test successful") !== -1
 );
 // processStack.add("node ./index.js -a", "normal assertions")
-processStack.add("node ./index.js -p", "OpenAPI JSON generation", () => existsSync("./out/simple_openapi.json"));
-processStack.add("node ./index.js -p --oap-yaml", "OpenAPI YAML generation", () =>
+const converterCli = process.allowedNodeEnvironmentFlags.has("--disable-warning")
+    ? "node --disable-warning=DEP0169 ./index.js"
+    : "node ./index.js";
+processStack.add(`${converterCli} -p`, "OpenAPI JSON generation", () => existsSync("./out/simple_openapi.json"));
+processStack.add(`${converterCli} -p --oap-yaml`, "OpenAPI YAML generation", () =>
     existsSync("./out/simple_openapi.yaml")
 );
-processStack.add("node ./index.js --async-api", "AsyncAPI JSON generation", () =>
+processStack.add(`${converterCli} --async-api`, "AsyncAPI JSON generation", () =>
     existsSync("./out/simple_asyncapi.json")
 );
-processStack.add("node ./index.js --async-api --aap-yaml", "AsyncAPI YAML generation", () =>
+processStack.add(`${converterCli} --async-api --aap-yaml`, "AsyncAPI YAML generation", () =>
     existsSync("./out/simple_asyncapi.yaml")
 );
 // test for junit output
