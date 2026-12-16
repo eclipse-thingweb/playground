@@ -668,8 +668,22 @@ test.describe("Save menu functionality", () => {
 
         await expect(newPlaygroundPage).toHaveTitle("TD Playground");
 
-        const newPlaygroundTab = newPlaygroundPage.locator("#tab").nth(0);
-        await expect(newPlaygroundTab).toHaveAttribute("data-tab-id", "1");
+        const dialog = newPlaygroundPage.locator(".post-message-dialog");
+        const tabs = newPlaygroundPage.locator("#tab");
+        await expect(dialog).toBeVisible();
+        await expect(dialog).toContainText("MyLampThing");
+        await expect(tabs).toHaveText(["TDThing TemplateCloseCancel"]);
+        await dialog.getByRole("button", { name: "Cancel" }).click();
+        await expect(dialog).toBeHidden();
+        await expect(tabs).toHaveText(["TDThing TemplateCloseCancel"]);
+
+        await newPlaygroundPage.goto("about:blank");
+        await newPlaygroundPage.goto(await shareUrlInput.inputValue());
+        await dialog.getByRole("button", { name: "Load" }).click();
+        await expect(dialog).toBeHidden();
+        await expect(tabs).toHaveCount(2);
+        const newPlaygroundTab = tabs.nth(1);
+        await expect(newPlaygroundTab).toHaveAttribute("data-tab-id", "2");
         await expect(newPlaygroundTab).toHaveText("TDMyLampThingCloseCancel");
         await expect(newPlaygroundTab).toHaveClass("active");
     });
