@@ -35,19 +35,18 @@ const processStack = {
     add(command, comment, cbTest) {
         this.stack.push(
             new Promise((res) => {
-                const details = {
-                    sOut: "",
-                    sErr: "",
-                };
-                const spawnedProcess = exec(command, (err, thisOut, thisErr) => {
-                    if (err) {
-                        details.lastErr = err;
-                    }
-                    details.sErr += thisErr;
-                    details.sOut += thisOut;
-                });
-                spawnedProcess.on("exit", (statusCode) => {
-                    res({ statusCode, command, comment, details, cbTest });
+                exec(command, (err, stdout, stderr) => {
+                    res({
+                        statusCode: err ? err.code || 1 : 0,
+                        command,
+                        comment,
+                        details: {
+                            sOut: stdout,
+                            sErr: stderr,
+                            lastErr: err || undefined,
+                        },
+                        cbTest,
+                    });
                 });
             })
         );
